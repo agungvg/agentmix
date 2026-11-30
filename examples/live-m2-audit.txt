@@ -1,0 +1,8 @@
+leaked: 0  (gating inconclusive: 0)  verdict: PASS
+report: examples/live-m2-audit.json + examples/live-m2-audit.md
+  no-fallback: pass
+  sealed-namespace: pass
+  webrtc-stun: na
+  ip-leak: pass
+  dns-leak: pass
+  llm-via-tunnel: pass

@@ -1,0 +1,1 @@
+{"preset":"gemini","content":"PONG","model":"gemini-3-flash-preview","ttfbMs":3889,"totalMs":6865,"status":200}

@@ -1,0 +1,410 @@
+#!/usr/bin/env node
+// mixagent — route an agent's HTTP API traffic through the Nym mixnet.
+// Fail-closed: if the tunnel is down, the command fails. No clearnet fallback.
+
+import { spawn } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import {
+  DEFAULT_GATEWAY,
+  DEFAULT_PROVIDER,
+  getLlmPreset,
+  parseRotateMode,
+  type LlmPreset,
+  type RotateMode,
+} from './presets.js';
+import { renderAuditJson, renderAuditMarkdown, runAudit } from './audit.js';
+import { socksFetch } from './socks.js';
+import {
+  fetchDescribedNodes,
+  findNodeByHostname,
+  initIdentity,
+  isPortOpen,
+  newIdentityId,
+  resolveBinary,
+  startClient,
+  stopClient,
+  type RunningTunnel,
+} from './tunnel.js';
+import { chatCompletion } from './llm.js';
+
+const VERSION = '0.2.0';
+const DIRECT_IP_URL = 'https://checkip.amazonaws.com';
+
+const USAGE = `mixagent ${VERSION} — route agent traffic through the Nym mixnet (no clearnet fallback)
+
+Usage:
+  mixagent fetch <url> [--rotate per-call|per-task|off] [--json]
+  mixagent llm --preset groq|openrouter|gemini --prompt "..." [--model M] [--rotate ...] [--json]
+  mixagent run -- <command...> [--rotate per-task|off]
+  mixagent check [--json]
+  mixagent audit [--out <prefix>] [--llm-preset groq|openrouter|gemini] [--json]
+
+Tunnel options (all commands):
+  --gateway <ed25519>     entry gateway identity key (default: proven aethergate gw-us-01)
+  --provider <NR address> exit provider (default: proven Oceanus us-node2)
+  --gateway-hostname <h>  resolve gateway+provider from the nym-api feed by hostname
+  --provider-hostname <h> resolve exit provider from the nym-api feed by hostname
+  --id <id>               client identity (default: fresh per task/call)
+  --socks-port <n>        local SOCKS5 port (default 1080)
+  --timeout <ms>          per-request timeout (default 120000)
+
+Audit options:
+  --out <prefix>          audit report prefix (default "audit" → audit.json + audit.md)
+  --llm-preset <name>     optional LLM probe inside the audit (key from env)
+
+Env:
+  MIXAGENT_NYM_BIN   path to nym-socks5-client (default: on PATH)
+  GROQ_API_KEY / OPENROUTER_API_KEY / GEMINI_API_KEY   provider keys for 'llm' (never stored by mixagent)
+`;
+
+interface CliOptions {
+  command: string;
+  positional: string[];
+  rotate: RotateMode;
+  json: boolean;
+  gatewayEd?: string;
+  provider?: string;
+  gatewayHostname?: string;
+  providerHostname?: string;
+  id?: string;
+  socksPort: number;
+  timeoutMs: number;
+  preset?: string;
+  prompt?: string;
+  model?: string;
+  out?: string;
+  llmPreset?: string;
+}
+
+export function parseArgs(argv: string[]): CliOptions {
+  const o: CliOptions = {
+    command: argv[0] ?? '',
+    positional: [],
+    rotate: 'per-task',
+    json: false,
+    socksPort: 1080,
+    timeoutMs: 120_000,
+  };
+  let i = 1;
+  let afterDashDash = false;
+  while (i < argv.length) {
+    const a = argv[i];
+    if (afterDashDash) {
+      o.positional.push(a);
+      i++;
+      continue;
+    }
+    if (a === '--') {
+      afterDashDash = true;
+      i++;
+      continue;
+    }
+    const flag = (name: string): string | undefined => {
+      const v = argv[i + 1];
+      if (v === undefined || v.startsWith('--')) {
+        throw new Error(`flag ${name} needs a value`);
+      }
+      i += 2;
+      return v;
+    };
+    if (a === '--json') { o.json = true; i++; }
+    else if (a === '--rotate') o.rotate = parseRotateMode(flag('--rotate'));
+    else if (a === '--gateway') o.gatewayEd = flag('--gateway');
+    else if (a === '--provider') o.provider = flag('--provider');
+    else if (a === '--gateway-hostname') o.gatewayHostname = flag('--gateway-hostname');
+    else if (a === '--provider-hostname') o.providerHostname = flag('--provider-hostname');
+    else if (a === '--out') o.out = flag('--out');
+    else if (a === '--llm-preset') o.llmPreset = flag('--llm-preset');
+    else if (a === '--id') o.id = flag('--id');
+    else if (a === '--socks-port') o.socksPort = parseInt(flag('--socks-port')!, 10);
+    else if (a === '--timeout') o.timeoutMs = parseInt(flag('--timeout')!, 10);
+    else if (a === '--preset') o.preset = flag('--preset');
+    else if (a === '--prompt') o.prompt = flag('--prompt');
+    else if (a === '--model') o.model = flag('--model');
+    else if (a === '--help' || a === '-h') { o.command = 'help'; i++; }
+    else if (a.startsWith('--')) throw new Error(`unknown flag ${a}`);
+    else { o.positional.push(a); i++; }
+  }
+  return o;
+}
+
+async function directIpSamples(n = 3): Promise<string[]> {
+  const out: string[] = [];
+  for (let k = 0; k < n; k++) {
+    try {
+      const res = await fetch(DIRECT_IP_URL, { signal: AbortSignal.timeout(15_000) });
+      if (res.ok) out.push((await res.text()).trim());
+    } catch { /* one failed sample is not fatal */ }
+  }
+  return out;
+}
+
+interface TunnelHandle {
+  tunnel: RunningTunnel | null;
+  /** True when AgentMix started the client (so it must stop it). */
+  owned: boolean;
+}
+
+/**
+ * Ensure a SOCKS5 tunnel is listening. Reuses an already-listening port;
+ * otherwise inits (once per id) + starts a client. Throws on any failure —
+ * callers must not fall back to direct.
+ */
+async function ensureTunnel(o: CliOptions, id: string): Promise<TunnelHandle> {
+  if (await isPortOpen('127.0.0.1', o.socksPort)) {
+    return { tunnel: { id: 'reused', port: o.socksPort, child: null }, owned: false };
+  }
+  let gatewayEd = o.gatewayEd;
+  let provider = o.provider;
+  if (o.providerHostname) {
+    const nodes = await fetchDescribedNodes();
+    const node = findNodeByHostname(nodes, o.providerHostname);
+    if (!node?.networkRequester) {
+      throw new Error(
+        `exit provider hostname not found in feed (or it has no network_requester): ${o.providerHostname}`,
+      );
+    }
+    provider = node.networkRequester;
+  }
+  if (o.gatewayHostname) {
+    const nodes = await fetchDescribedNodes();
+    const node = findNodeByHostname(nodes, o.gatewayHostname);
+    if (!node?.ed25519) throw new Error(`gateway hostname not found in feed: ${o.gatewayHostname}`);
+    gatewayEd = node.ed25519;
+    if (!provider) {
+      if (!node.networkRequester) {
+        throw new Error(
+          `gateway ${o.gatewayHostname} has no network_requester in the feed — pass --provider explicitly`,
+        );
+      }
+      provider = node.networkRequester;
+    }
+  }
+  const binary = resolveBinary();
+  await initIdentity(binary, {
+    id,
+    gatewayEd: gatewayEd ?? DEFAULT_GATEWAY.ed25519,
+    provider: provider ?? DEFAULT_PROVIDER.networkRequester,
+  });
+  const tunnel = await startClient(binary, { id, port: o.socksPort });
+  return { tunnel, owned: true };
+}
+
+async function withTunnel<T>(
+  o: CliOptions,
+  fn: (port: number, id: string) => Promise<T>,
+): Promise<T> {
+  // per-call: a fresh identity per invocation; per-task: one fresh identity
+  // for the whole command; off: reuse a fixed id (init skipped if it exists).
+  const id = o.rotate === 'off' ? (o.id ?? 'mixagent') : (o.id ?? newIdentityId());
+  const { tunnel, owned } = await ensureTunnel(o, id);
+  try {
+    return await fn(tunnel!.port, tunnel!.id);
+  } finally {
+    if (owned && tunnel) await stopClient(tunnel);
+  }
+}
+
+async function cmdFetch(o: CliOptions): Promise<number> {
+  const url = o.positional[0];
+  if (!url) throw new Error('mixagent fetch <url>');
+  const attempt = async (): Promise<{ status: number; body: string; ttfbMs: number; totalMs: number }> => {
+    return await withTunnel(o, async (port) => {
+      const res = await socksFetch(url, '127.0.0.1', port, { timeoutMs: o.timeoutMs });
+      return { status: res.status, body: res.body.toString('utf8'), ttfbMs: res.ttfbMs, totalMs: res.totalMs };
+    });
+  };
+  let result;
+  try {
+    result = await attempt();
+  } catch (e) {
+    // IPR tunnel stall (nym#7400): one retry on a fresh identity, then fail.
+    if (o.rotate === 'off') throw e;
+    process.stderr.write(`fetch failed (${(e as Error).message}); retrying once on a fresh identity\n`);
+    const retryOpts = { ...o, id: newIdentityId() };
+    result = await (async () => {
+      return await withTunnel(retryOpts, async (port) => {
+        const res = await socksFetch(url, '127.0.0.1', port, { timeoutMs: o.timeoutMs });
+        return { status: res.status, body: res.body.toString('utf8'), ttfbMs: res.ttfbMs, totalMs: res.totalMs };
+      });
+    })();
+  }
+  if (o.json) {
+    console.log(JSON.stringify({ url, ...result }));
+  } else {
+    console.log(`HTTP ${result.status}  TTFB ${result.ttfbMs} ms  total ${result.totalMs} ms`);
+    console.log(result.body);
+  }
+  return result.status >= 200 && result.status < 300 ? 0 : 1;
+}
+
+async function cmdLlm(o: CliOptions): Promise<number> {
+  if (!o.preset) throw new Error('mixagent llm needs --preset groq|openrouter|gemini');
+  if (!o.prompt) throw new Error('mixagent llm needs --prompt "..."');
+  const preset = getLlmPreset(o.preset);
+  const apiKey = process.env[preset.envKey];
+  if (!apiKey) throw new Error(`no API key: set ${preset.envKey} in the environment`);
+  const runOnce = async (id: string) =>
+    withTunnel({ ...o, id }, async (port) => {
+      const result = await chatCompletion({
+        preset,
+        apiKey,
+        model: o.model,
+        prompt: o.prompt!,
+        socksPort: port,
+        timeoutMs: o.timeoutMs,
+      });
+      // Exit-IP evidence for the same call, on the same tunnel: the
+      // rotation proof needs the exit per call, not just the LLM reply.
+      let exitIp: string | null = null;
+      try {
+        const ipRes = await socksFetch(DIRECT_IP_URL, '127.0.0.1', port, {
+          timeoutMs: 15_000,
+        });
+        exitIp = ipRes.body.toString('utf8').trim();
+      } catch {
+        /* exit-IP evidence is best-effort; the LLM result stands */
+      }
+      return { ...result, exitIp };
+    });
+  let result;
+  try {
+    result = await runOnce(o.rotate === 'off' ? (o.id ?? 'mixagent') : (o.id ?? newIdentityId()));
+  } catch (e) {
+    if (o.rotate === 'off') throw e;
+    process.stderr.write(`LLM call failed (${(e as Error).message}); retrying once on a fresh identity\n`);
+    result = await runOnce(newIdentityId());
+  }
+  if (o.json) {
+    console.log(JSON.stringify({ preset: preset.name, ...result }));
+  } else {
+    console.log(`[${preset.name}/${result.model}] HTTP ${result.status}  TTFB ${result.ttfbMs} ms  total ${result.totalMs} ms  exit ${result.exitIp ?? '(unavailable)'}`);
+    console.log(result.content);
+  }
+  return 0;
+}
+
+async function cmdAudit(o: CliOptions): Promise<number> {
+  let llm: { preset: LlmPreset; apiKey: string; prompt: string } | null = null;
+  if (o.llmPreset) {
+    const preset = getLlmPreset(o.llmPreset);
+    const apiKey = process.env[preset.envKey];
+    if (!apiKey) {
+      process.stderr.write(
+        `audit: ${preset.envKey} not set — optional LLM probe skipped\n`,
+      );
+    } else {
+      llm = {
+        preset,
+        apiKey,
+        prompt: 'Reply with exactly the word PONG and nothing else.',
+      };
+    }
+  }
+  const auditOpts = { ...o, rotate: 'per-task' as RotateMode };
+  const report = await runAudit({
+    version: VERSION,
+    gateway: o.gatewayEd ?? DEFAULT_GATEWAY.hostname,
+    provider: o.providerHostname ?? (o.provider ? '(explicit --provider)' : DEFAULT_PROVIDER.hostname),
+    socksPort: o.socksPort,
+    timeoutMs: o.timeoutMs,
+    llm,
+    withTunnel: <T>(fn: (port: number) => Promise<T>) => withTunnel(auditOpts, fn),
+  });
+  const prefix = o.out ?? 'audit';
+  writeFileSync(`${prefix}.json`, renderAuditJson(report));
+  writeFileSync(`${prefix}.md`, renderAuditMarkdown(report));
+  if (o.json) {
+    console.log(renderAuditJson(report));
+  } else {
+    console.log(
+      `leaked: ${report.leaked}  (gating inconclusive: ${report.inconclusive})  verdict: ${report.passed ? 'PASS' : 'FAIL'}`,
+    );
+    console.log(`report: ${prefix}.json + ${prefix}.md`);
+    for (const p of report.probes) console.log(`  ${p.name}: ${p.status}`);
+  }
+  return report.passed ? 0 : 1;
+}
+
+async function cmdRun(o: CliOptions): Promise<number> {
+  const cmd = o.positional;
+  if (cmd.length === 0) throw new Error('mixagent run -- <command...>');
+  const id = o.rotate === 'off' ? (o.id ?? 'mixagent') : (o.id ?? newIdentityId());
+  const { tunnel, owned } = await ensureTunnel(o, id);
+  try {
+    const env = {
+      ...process.env,
+      // SOCKS5 proxy for tools that honour it (curl does). Deliberately NOT
+      // setting HTTP_PROXY: the tunnel is SOCKS5, not an HTTP proxy.
+      ALL_PROXY: `socks5h://127.0.0.1:${tunnel!.port}`,
+      all_proxy: `socks5h://127.0.0.1:${tunnel!.port}`,
+    };
+    const code = await new Promise<number>((resolve, reject) => {
+      const child = spawn(cmd[0], cmd.slice(1), { stdio: 'inherit', env });
+      child.on('error', reject);
+      child.on('close', (c) => resolve(c ?? 1));
+    });
+    return code;
+  } finally {
+    if (owned && tunnel) await stopClient(tunnel);
+  }
+}
+
+async function cmdCheck(o: CliOptions): Promise<number> {
+  const direct = await directIpSamples(3);
+  const exit = await withTunnel(o, async (port) => {
+    const res = await socksFetch(DIRECT_IP_URL, '127.0.0.1', port, { timeoutMs: o.timeoutMs });
+    return { ip: res.body.toString('utf8').trim(), ttfbMs: res.ttfbMs, totalMs: res.totalMs, status: res.status };
+  });
+  const different = direct.length > 0 && !direct.includes(exit.ip);
+  const report = {
+    directIp: direct,
+    exitIp: exit.ip,
+    exitIpDiffersFromDirect: different,
+    gateway: o.gatewayEd ?? DEFAULT_GATEWAY.hostname,
+    provider: o.provider ? '(explicit --provider)' : DEFAULT_PROVIDER.hostname,
+    ttfbMs: exit.ttfbMs,
+    totalMs: exit.totalMs,
+    status: exit.status,
+  };
+  if (o.json) console.log(JSON.stringify(report, null, 2));
+  else {
+    console.log(`direct IP (3 samples): ${direct.join(', ') || '(unavailable)'}`);
+    console.log(`exit IP via mixnet:     ${exit.ip}  (HTTP ${exit.status}, TTFB ${exit.ttfbMs} ms)`);
+    console.log(`exit != direct:         ${different ? 'YES — routed through the mixnet' : 'NO — NOT PROVEN'}`);
+  }
+  return different ? 0 : 1;
+}
+
+async function main(): Promise<number> {
+  const o = parseArgs(process.argv.slice(2));
+  try {
+    switch (o.command) {
+      case 'fetch': return await cmdFetch(o);
+      case 'llm': return await cmdLlm(o);
+      case 'run': return await cmdRun(o);
+      case 'check': return await cmdCheck(o);
+      case 'audit': return await cmdAudit(o);
+      case 'help':
+      case '--help':
+      case '-h':
+      case '':
+        console.log(USAGE);
+        return 0;
+      default:
+        console.error(`unknown command "${o.command}"\n${USAGE}`);
+        return 2;
+    }
+  } catch (e) {
+    console.error(`mixagent: ${(e as Error).message}`);
+    return 1;
+  }
+}
+
+import { pathToFileURL } from 'node:url';
+
+// Only run as a CLI when executed directly (importing parseArgs in tests
+// must not launch the command).
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().then((code) => { process.exit(code); });
+}
