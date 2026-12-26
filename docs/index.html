@@ -188,6 +188,26 @@ footer{border-top:1px solid var(--line);padding:32px 0 44px;color:var(--slate);f
 .foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 :focus-visible{outline:3px solid var(--brass);outline-offset:3px}
 
+
+/* interactive utility */
+.utility{padding:72px 0 10px}.utility h2{font-size:clamp(36px,5vw,64px);line-height:.95;text-transform:uppercase;margin:12px 0 14px}.utility .intro{color:#c6cadd;max-width:760px;font-size:17px}
+.builder{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;margin-top:28px}
+.panel{background:var(--night2);border:1px solid var(--slate-dim);border-radius:16px;padding:22px;min-width:0}
+.panel h3{margin:0 0 18px;font:800 13px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}
+.field label{font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--slate)}
+.field input,.field select,.field textarea{width:100%;background:#0b0d17;color:var(--paper);border:1px solid var(--slate-dim);border-radius:9px;padding:11px 12px;font:14px var(--mono)}
+.field textarea{resize:vertical;min-height:68px}.hint{font-size:12.5px;color:var(--slate)}
+.cmdbox{background:#0b0d17;border:1px solid var(--line);border-radius:12px;padding:18px;overflow:auto;min-height:300px;font:13.5px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:#e9e4d2}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}.toolbar .spacer{flex:1}
+.chip{appearance:none;border:1px solid var(--slate-dim);background:transparent;color:var(--slate);border-radius:999px;padding:7px 12px;font:700 12.5px var(--sans);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:var(--night)}
+.replay-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.replay-controls button{appearance:none;border:1px solid var(--slate-dim);background:transparent;color:var(--paper);border-radius:999px;padding:8px 13px;font:800 12.5px var(--sans);cursor:pointer}
+.replay-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.replay-meta div{border-top:1px dashed var(--slate-dim);padding-top:8px}.replay-meta span{display:block;font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--slate)}.replay-meta b{font:800 13px var(--mono);overflow-wrap:anywhere}
+.verdict{display:flex;justify-content:space-between;gap:16px;align-items:center;background:var(--paper);color:var(--ink);border-radius:12px;padding:16px 18px;margin-top:22px}.verdict strong{font-size:28px}.verdict span{font:12px var(--mono);color:#555a73;text-align:right}
+.evidence-detail{font:12.5px var(--mono);color:var(--slate);overflow-wrap:anywhere}
+@media(max-width:960px){.builder{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.replay-meta{grid-template-columns:1fr}.verdict{align-items:flex-start;flex-direction:column}.verdict span{text-align:left}}
+
 @media(max-width:960px){
   .nav{display:none}
   .hero-in{grid-template-columns:1fr;padding:44px 0 140px;gap:40px}
@@ -205,6 +225,10 @@ footer{border-top:1px solid var(--line);padding:32px 0 44px;color:var(--slate);f
   .readout .what{font-size:14.5px}
   .stamp{font-size:19px;top:56px}
 }
+
+.faq{padding:40px 0 80px}.faq details{border-top:1px solid var(--line);padding:20px 2px}.faq summary{cursor:pointer;font-size:20px;font-weight:850}.faq p{color:#c6cadd;max-width:820px}
+.downloads{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.validation{font:700 12.5px var(--mono);color:var(--signal);min-height:18px}
+@media(max-width:640px){.wrap{width:calc(100% - 28px)}.hero-in{padding-top:34px}.board{padding:16px}.panel{padding:17px}.cmdbox{font-size:12.5px;padding:14px}.btn{padding:12px 17px}.topbar-in{gap:10px}.brand small{display:none}.proof-in{grid-template-columns:1fr 1fr}.pstat{padding:18px}.utility{padding-top:52px}}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*:before,*:after{animation:none!important;transition:none!important}
@@ -225,7 +249,7 @@ footer{border-top:1px solid var(--line);padding:32px 0 44px;color:var(--slate);f
       AgentMix <small>night dispatch</small>
     </a>
     <nav class="nav" aria-label="Primary">
-      <a href="#route">Route</a><a href="#prove">Prove</a><a href="#limits">Limits</a>
+      <a href="#builder">Builder</a><a href="#route">Route</a><a href="#prove">Prove</a><a href="#limits">Limits</a><a href="#faq">FAQ</a>
     </nav>
     <a class="btn ghost small" href="https://github.com/agungvg/agentmix">GitHub</a>
   </div>
@@ -248,7 +272,7 @@ footer{border-top:1px solid var(--line);padding:32px 0 44px;color:var(--slate);f
           <button class="btn" id="routeBtn" type="button">▶ Route the packet</button>
           <a class="btn ghost" href="#route">Run it locally</a>
         </div>
-        <div class="micro">Guest-first replay of the recorded 2026-11-30 run · no wallet · no keys held · static page, free to host</div>
+        <div class="micro">Interactive example · recorded evidence · real routing runs locally via CLI/SOCKS5 — this browser cannot route through the mixnet</div>
       </div>
 
       <div class="board" id="board" data-depth="4">
@@ -273,6 +297,17 @@ footer{border-top:1px solid var(--line);padding:32px 0 44px;color:var(--slate);f
           <div><div class="who" id="readWho">Standing by</div><div class="what" id="readWhat">direct IP 34.215.243.36</div></div>
           <button class="btn ghost small" id="shareBtn" type="button" disabled>Share card PNG</button>
         </div>
+        <div class="replay-controls" aria-label="Recorded route replay controls">
+          <button id="playBtn" type="button">▶ Play replay</button>
+          <button id="pauseBtn" type="button">Pause</button>
+          <button id="stepBtn" type="button">Step →</button>
+          <button id="resetBtn" type="button">Reset</button>
+        </div>
+        <div class="replay-meta">
+          <div><span>Recorded exit</span><b>15.204.253.244</b></div>
+          <div><span>Mixnet latency</span><b>~2.001 s median</b></div>
+          <div><span>Provider result</span><b>Gemini HTTP 200 · PONG</b></div>
+        </div>
       </div>
     </div>
   </div>
@@ -281,11 +316,42 @@ footer{border-top:1px solid var(--line);padding:32px 0 44px;color:var(--slate);f
   <div class="wrap proof" aria-label="Recorded evidence summary">
     <div class="proof-in">
       <div class="pstat"><strong><span data-count="0">0</span><i> leaks</i></strong><span>sealed-namespace audit verdict</span></div>
-      <div class="pstat"><strong><span data-count="2">0</span> exits</strong><span>distinct exit IPs proven in rotation</span></div>
-      <div class="pstat"><strong><span data-count="20">0</span>/20</strong><span>direct + mixnet latency runs succeeded</span></div>
-      <div class="pstat"><strong><span data-count="44">0</span> tests</strong><span>deterministic tests passing locally</span></div>
+      <div class="pstat"><strong><span data-count="2">2</span> exits</strong><span>distinct exit IPs proven in rotation</span></div>
+      <div class="pstat"><strong><span data-count="20">20</span>/20</strong><span>direct + mixnet latency runs succeeded</span></div>
+      <div class="pstat"><strong><span data-count="44">44</span> tests</strong><span>deterministic tests passing locally</span></div>
     </div>
   </div>
+
+
+  <section class="wrap utility" id="builder">
+    <div class="eyebrow">Use it, don't just watch it</div>
+    <h2>Build your<br>local command.</h2>
+    <p class="intro">Choose a provider, model, proxy port and rotation mode. This page generates copy-ready commands for your own machine. <b>Real routing runs locally via the AgentMix CLI and SOCKS5; a browser tab cannot route traffic through the Nym mixnet.</b></p>
+    <div class="builder">
+      <form class="panel" id="builderForm">
+        <h3>Configuration</h3>
+        <div class="fields">
+          <div class="field"><label for="providerSel">Provider preset</label><select id="providerSel"><option value="gemini">Gemini</option><option value="groq">Groq</option><option value="openrouter">OpenRouter</option><option value="custom">Custom OpenAI-compatible</option></select></div>
+          <div class="field"><label for="rotateSel">Identity rotation</label><select id="rotateSel"><option value="per-call">Per call</option><option value="per-task">Per task</option><option value="off">Off</option></select></div>
+          <div class="field full"><label for="baseUrl">Base URL</label><input id="baseUrl" value="https://generativelanguage.googleapis.com/v1beta/openai" spellcheck="false"><span class="hint" id="baseHint">Preset endpoint. Editing it switches the generated command to a routed curl call.</span></div>
+          <div class="field"><label for="modelInput">Model</label><input id="modelInput" value="gemini-3-flash-preview" spellcheck="false"></div>
+          <div class="field"><label for="proxyInput">SOCKS5 proxy</label><input id="proxyInput" value="127.0.0.1:1080" spellcheck="false"></div>
+          <div class="field full"><label for="promptInput">Prompt</label><textarea id="promptInput">Reply with exactly the word PONG.</textarea></div>
+        </div>
+      </form>
+      <div class="panel">
+        <h3>Copy-ready output</h3>
+        <div class="toolbar" role="tablist" aria-label="Generated command type">
+          <button class="chip cmd-tab" type="button" data-cmd="install" aria-pressed="false">Install</button>
+          <button class="chip cmd-tab" type="button" data-cmd="run" aria-pressed="true">Run</button>
+          <button class="chip cmd-tab" type="button" data-cmd="audit" aria-pressed="false">Audit</button>
+          <span class="spacer"></span><button class="copy" id="copyBuilder" type="button">Copy command</button>
+        </div>
+        <div class="cmdbox" id="builderOut" tabindex="0"></div>
+        <p class="hint" id="builderNote"></p><p class="validation" id="builderValidation" role="alert"></p><div class="downloads"><button class="chip" id="downloadScript" type="button">Download .sh</button><button class="chip" id="downloadConfig" type="button">Download config JSON</button></div>
+      </div>
+    </div>
+  </section>
 
   <!-- ================= STORY ================= -->
   <div class="wrap story">
@@ -302,7 +368,7 @@ footer{border-top:1px solid var(--line);padding:32px 0 44px;color:var(--slate);f
                 <button class="tab" role="tab" aria-selected="true" data-tab="install">Install</button>
                 <button class="tab" role="tab" aria-selected="false" data-tab="llm">LLM call</button>
                 <button class="tab" role="tab" aria-selected="false" data-tab="audit">Audit</button>
-                <button class="tab" role="tab" aria-selected="false" data-tab="run">Run a tool</button>
+                <button class="tab" role="tab" aria-selected="false" data-tab="run">Run</button>
               </div>
               <button class="copy" id="copyBtn" type="button">Copy</button>
             </div>
@@ -314,14 +380,15 @@ footer{border-top:1px solid var(--line);padding:32px 0 44px;color:var(--slate);f
           <div class="ch-num">02 / PROVE</div>
           <h2 class="sec">A pass is<br><span class="thin">earned.</span></h2>
           <p><code>mixagent audit</code> writes JSON and Markdown. <b>leaked: 0</b> prints only when every gating probe ran and passed. A probe that cannot run is inconclusive — and fails the audit.</p>
-          <div class="rows">
-            <div class="arow"><span class="probe">no-fallback</span><span class="res">PASS</span><span class="desc">Fetch fails with no tunnel listening</span></div>
-            <div class="arow"><span class="probe">sealed-namespace</span><span class="res">PASS</span><span class="desc">Direct DNS and TCP fail inside <code>unshare -Urn</code></span></div>
-            <div class="arow"><span class="probe">ip-leak</span><span class="res">PASS</span><span class="desc">Exit IP differs from direct IP samples</span></div>
-            <div class="arow"><span class="probe">dns-leak</span><span class="res">PASS</span><span class="desc">Hostname resolves at the exit via SOCKS5h</span></div>
-            <div class="arow"><span class="probe">llm-via-tunnel</span><span class="res">PASS</span><span class="desc">Real Gemini call returned HTTP 200 · PONG</span></div>
-            <div class="arow"><span class="probe">webrtc-stun</span><span class="res na">N/A</span><span class="desc">Headless CLI: no browser, no STUN path — stated, not faked</span></div>
+          <div class="verdict"><strong>Recorded verdict: leaked: 0</strong><span>2026-11-30 · gateway gw-us-01.nym.aethergate.org<br>provider nym-exit.us-node2.oceanus.li · exit 15.204.253.244</span></div>
+          <div class="toolbar" aria-label="Filter recorded audit evidence">
+            <button class="chip evidence-filter" type="button" data-filter="all" aria-pressed="true">All probes</button>
+            <button class="chip evidence-filter" type="button" data-filter="pass" aria-pressed="false">Pass</button>
+            <button class="chip evidence-filter" type="button" data-filter="na" aria-pressed="false">N/A</button>
+            <button class="chip evidence-filter" type="button" data-filter="gating" aria-pressed="false">Gating</button>
+            <button class="chip evidence-filter" type="button" data-filter="non-gating" aria-pressed="false">Non-gating</button>
           </div>
+          <div class="rows" id="evidenceRows"></div><div class="downloads"><button class="chip" id="downloadEvidenceJson" type="button">Download recorded audit JSON</button><button class="chip" id="downloadEvidenceMd" type="button">Download recorded audit Markdown</button><a class="chip" href="https://github.com/agungvg/agentmix/tree/main/examples">View raw examples</a></div>
           <div class="latency" aria-label="Recorded latency">
             <div class="bar-row"><span>direct</span><div class="track"><div class="fill"></div></div><b>~0.198 s</b></div>
             <div class="bar-row"><span>mixnet</span><div class="track"><div class="fill mix"></div></div><b>~2.001 s</b></div>
@@ -377,6 +444,19 @@ footer{border-top:1px solid var(--line);padding:32px 0 44px;color:var(--slate);f
       </aside>
     </div>
   </div>
+
+
+  <section class="wrap faq" id="faq">
+    <div class="eyebrow">Questions before you route</div>
+    <h2 class="sec">FAQ / <span class="thin">limits.</span></h2>
+    <details open><summary>Does this web page route my traffic through Nym?</summary><p>No. A browser tab cannot run the local SOCKS5 tunnel for your agent. This page builds commands and explores recorded evidence. Real routing happens on your machine through the AgentMix CLI and the official nym-socks5-client.</p></details>
+    <details><summary>What happens if the tunnel is down?</summary><p>AgentMix fails closed. It does not fall back to a direct clearnet connection. The recorded no-fallback probe proved a fetch failed when no tunnel was listening.</p></details>
+    <details><summary>Where does my provider API key go?</summary><p>It stays in your own environment variable. AgentMix does not host a proxy, collect keys, or store provider credentials.</p></details>
+    <details><summary>Does leaked: 0 mean perfect anonymity?</summary><p>No. It means the recorded gating probes passed on that host and run. It does not prove anonymity against every adversary, and account identity, timing, request content, and provider logs still matter.</p></details>
+    <details><summary>Why is WebRTC marked N/A?</summary><p>AgentMix is a headless Node CLI. It opens no browser peer connection and sends no STUN packet, so there is no WebRTC path to probe in that process.</p></details>
+    <details><summary>Can I use a custom OpenAI-compatible endpoint?</summary><p>Yes. The builder generates a routed curl command for custom base URLs because the current CLI presets do not expose a --base-url flag.</p></details>
+    <details><summary>What does mixagent run actually route?</summary><p>Only tools that honour ALL_PROXY, such as curl. A program that ignores proxy environment variables is not magically routed.</p></details>
+  </section>
 
   <!-- ================= FINALE ================= -->
   <div class="wrap finale">
@@ -614,6 +694,87 @@ document.getElementById("copyBtn").addEventListener("click", async (e) => {
   setTimeout(() => e.currentTarget.textContent = "Copy", 1600);
 });
 show(current);
+
+/* ---------- interactive command builder ---------- */
+const presets={
+ gemini:{base:'https://generativelanguage.googleapis.com/v1beta/openai',model:'gemini-3-flash-preview',env:'GEMINI_API_KEY'},
+ groq:{base:'https://api.groq.com/openai/v1',model:'llama-3.3-70b-versatile',env:'GROQ_API_KEY'},
+ openrouter:{base:'https://openrouter.ai/api/v1',model:'meta-llama/llama-3.3-70b-instruct:free',env:'OPENROUTER_API_KEY'},
+ custom:{base:'https://api.example.com/v1',model:'your-model',env:'PROVIDER_API_KEY'}
+};
+const $=id=>document.getElementById(id);
+let builderMode='run';
+const shellQuote=v=>`'${String(v).replaceAll("'","'\\''")}'`;
+function builderCommand(){
+ const provider=$('providerSel').value, preset=presets[provider];
+ const base=$('baseUrl').value.trim().replace(/\/$/,''), model=$('modelInput').value.trim()||preset.model;
+ const proxy=$('proxyInput').value.trim(), port=(proxy.match(/:(\d+)$/)||[])[1]||'1080';
+ const rotate=$('rotateSel').value, prompt=$('promptInput').value.trim()||'Reply with exactly the word PONG.';
+ const portFlag=port==='1080'?'':` --socks-port ${port}`;
+ if(builderMode==='install') return `git clone https://github.com/agungvg/agentmix.git\ncd agentmix\nnpm ci\nnpm run build\nnpm link\nmixagent --version\n\n# Also install the official nym-socks5-client binary on PATH.`;
+ if(builderMode==='audit') return `export ${preset.env}=...\n\nmixagent audit --out examples/audit --llm-preset ${provider==='custom'?'gemini':provider}${portFlag}\n\n# Pass only when the report says leaked: 0 and gating inconclusive: 0.`;
+ if(provider!=='custom' && base===preset.base){
+   $('builderNote').textContent=`Uses the built-in ${provider} preset at ${base}. Your key stays in ${preset.env}; AgentMix does not store it.`;
+   return `export ${preset.env}=...\n\nmixagent llm --preset ${provider} \\\n  --model ${shellQuote(model)} \\\n  --prompt ${shellQuote(prompt)} \\\n  --rotate ${rotate}${portFlag} --json`;
+ }
+ $('builderNote').textContent='Custom base URL: AgentMix presets do not accept --base-url, so this generates a fail-closed routed curl request instead of pretending otherwise.';
+ const payload=JSON.stringify({model,messages:[{role:'user',content:prompt}]});
+ return `export ${preset.env}=...\n\nmixagent run --rotate ${rotate}${portFlag} -- curl -sS ${shellQuote(base+'/chat/completions')} \\\n  -H "Authorization: Bearer $${preset.env}" \\\n  -H 'Content-Type: application/json' \\\n  -d ${shellQuote(payload)}`;
+}
+function renderBuilder(){$('builderOut').textContent=builderCommand()}
+$('providerSel').addEventListener('change',e=>{const p=presets[e.target.value];$('baseUrl').value=p.base;$('modelInput').value=p.model;renderBuilder()});
+['baseUrl','modelInput','proxyInput','promptInput','rotateSel'].forEach(id=>$(id).addEventListener('input',renderBuilder));
+document.querySelectorAll('.cmd-tab').forEach(b=>b.addEventListener('click',()=>{builderMode=b.dataset.cmd;document.querySelectorAll('.cmd-tab').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderBuilder()}));
+$('copyBuilder').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('builderOut').textContent);e.currentTarget.textContent='Copied'}catch{e.currentTarget.textContent='Select text'}setTimeout(()=>e.currentTarget.textContent='Copy command',1600)});
+renderBuilder();
+
+/* ---------- recorded M2 evidence explorer ---------- */
+const evidence=[
+ {name:'no-fallback',status:'pass',gating:true,detail:'Fetch with no tunnel failed as required (ECONNREFUSED 127.0.0.1:1080) — no direct fallback.'},
+ {name:'sealed-namespace',status:'pass',gating:true,detail:'No direct path inside sealed namespace: DNS EAI_AGAIN, TCP ENETUNREACH, no interfaces.'},
+ {name:'webrtc-stun',status:'na',gating:true,detail:'Headless Node CLI: no WebRTC peer connection, no STUN packet, no browser UDP path.'},
+ {name:'ip-leak',status:'pass',gating:true,detail:'Exit IP 15.204.253.244 differs from direct IP samples 34.215.243.36 ×3.'},
+ {name:'dns-leak',status:'pass',gating:true,detail:'example.com resolved and fetched through mixnet, HTTP 200, TTFB 1897 ms via SOCKS5h.'},
+ {name:'llm-via-tunnel',status:'pass',gating:false,detail:'Gemini gemini-3-flash-preview via mixnet: HTTP 200, TTFB 4387 ms, total 7388 ms.'}
+];
+function renderEvidence(filter='all'){
+ const rows=evidence.filter(x=>filter==='all'||x.status===filter||(filter==='gating'&&x.gating)||(filter==='non-gating'&&!x.gating));
+ $('evidenceRows').innerHTML=rows.map(x=>`<div class="arow"><span class="probe">${x.name}</span><span class="res ${x.status==='na'?'na':''}">${x.status==='na'?'N/A':'PASS'}</span><span class="desc">${x.detail}<br><span class="evidence-detail">${x.gating?'gating probe':'non-gating availability probe'} · recorded M2 evidence, not a live browser test</span></span></div>`).join('');
+}
+document.querySelectorAll('.evidence-filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.evidence-filter').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderEvidence(b.dataset.filter)}));
+renderEvidence();
+
+/* validation + downloads + FAQ evidence */
+function validateBuilder(){
+ const msgs=[];try{const u=new URL($('baseUrl').value);if(!['http:','https:'].includes(u.protocol))msgs.push('Base URL must use http or https.')}catch{msgs.push('Base URL is not valid.')}
+ if(!$('modelInput').value.trim())msgs.push('Model is required.');
+ if(!/^[\w.-]+:\d{1,5}$/.test($('proxyInput').value.trim()))msgs.push('Proxy must look like 127.0.0.1:1080.');
+ const port=Number(($('proxyInput').value.match(/:(\d+)$/)||[])[1]);if(port<1||port>65535)msgs.push('Proxy port must be 1–65535.');
+ $('builderValidation').textContent=msgs.join(' ');return msgs.length===0;
+}
+function download(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+['baseUrl','modelInput','proxyInput'].forEach(id=>$(id).addEventListener('input',validateBuilder));validateBuilder();
+$('downloadScript').addEventListener('click',()=>{if(validateBuilder())download('agentmix-command.sh','#!/usr/bin/env bash\nset -euo pipefail\n'+$('builderOut').textContent+'\n')});
+$('downloadConfig').addEventListener('click',()=>{if(validateBuilder())download('agentmix-config.json',JSON.stringify({provider:$('providerSel').value,baseUrl:$('baseUrl').value,model:$('modelInput').value,proxy:$('proxyInput').value,rotate:$('rotateSel').value,prompt:$('promptInput').value,note:'Generated locally in browser; real routing runs via AgentMix CLI/SOCKS5.'},null,2),'application/json')});
+const recordedAudit={tool:'agentmix',command:'audit',version:'0.2.0',date:'2026-11-30T04:18:38.780Z',leaked:0,inconclusive:0,passed:true,gateway:'gw-us-01.nym.aethergate.org',provider:'nym-exit.us-node2.oceanus.li',directIp:['34.215.243.36','34.215.243.36','34.215.243.36'],exitIp:'15.204.253.244',probes:evidence};
+$('downloadEvidenceJson').addEventListener('click',()=>download('agentmix-recorded-m2-audit.json',JSON.stringify(recordedAudit,null,2),'application/json'));
+$('downloadEvidenceMd').addEventListener('click',()=>download('agentmix-recorded-m2-audit.md','# AgentMix recorded M2 leak audit\n\n**leaked: 0** · gating inconclusive: 0 · verdict: PASS\n\nGateway: gw-us-01.nym.aethergate.org | Provider: nym-exit.us-node2.oceanus.li | Exit: 15.204.253.244\n\n'+evidence.map(x=>`- ${x.name}: ${x.status.toUpperCase()} — ${x.detail}`).join('\n')+'\n\nRecorded 2026-11-30. Not a live browser test.\n','text/markdown'));
+
+/* ---------- replay transport controls ---------- */
+let replayT=0,replayTimer=null,replayStep=0;
+function stopReplay(){if(replayTimer)cancelAnimationFrame(replayTimer);replayTimer=null;$('playBtn').textContent='▶ Play replay'}
+function setReplay(t){replayT=Math.max(0,Math.min(1,t));hops.forEach(h=>h.classList.remove('on'));place(replayT);if(replayT<1)stamp.classList.remove('slam');if(replayT>=1)finishRoute()}
+$('playBtn').addEventListener('click',()=>{
+ if(replayTimer){stopReplay();return}
+ if(replayT>=1)setReplay(0);
+ $('playBtn').textContent='❚❚ Playing';
+ let last=performance.now();
+ const frame=now=>{setReplay(replayT+(now-last)/2400);last=now;if(replayT<1)replayTimer=requestAnimationFrame(frame);else stopReplay()};
+ replayTimer=requestAnimationFrame(frame);
+});
+$('pauseBtn').addEventListener('click',stopReplay);
+$('stepBtn').addEventListener('click',()=>{stopReplay();replayStep=Math.min(stops.length-1,replayStep+1);setReplay(stops[replayStep].t)});
+$('resetBtn').addEventListener('click',()=>{stopReplay();replayStep=0;setReplay(0);shareBtn.disabled=true;routeBtn.textContent='▶ Route the packet'});
 </script>
 </body>
 </html>
