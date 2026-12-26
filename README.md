@@ -10,6 +10,10 @@ Built for the [Nym Squad League](https://forum.nym.com/c/contributions/proposals
 [AgentMix on forum.nym.com](https://forum.nym.com/t/agentmix-a-private-traffic-router-leak-audit-for-ai-agents-build-with-nym/2842).
 MIT licensed. No server, no keys held, no wallet.
 
+**Website/demo:** [`docs/index.html`](docs/index.html) — a static, free-hosting-ready
+receipt page (GitHub Pages or Vercel). It presents the recorded live evidence;
+it does not run a hosted proxy and does not claim a live tunnel in the browser.
+
 ## Why
 
 AI agents are the fastest-growing class of network clients, and every agent
@@ -49,6 +53,9 @@ mixagent audit --out examples/audit --llm-preset gemini
 # Run any command with its traffic routed (tools must honour ALL_PROXY, e.g. curl)
 mixagent run -- curl -s https://checkip.amazonaws.com
 
+# Version
+mixagent --version
+
 # Rotation proof: 3 calls, fresh identity each, exit IP printed per call
 mixagent llm --preset gemini --prompt "Reply with exactly the word PONG." --rotate per-call --json
 ```
@@ -62,6 +69,12 @@ mixagent llm --preset gemini --prompt "Reply with exactly the word PONG." --rota
 On any stall/timeout, AgentMix retries **once on a fresh identity** (the
 known IPR tunnel stall, [nymtech/nym#7400](https://github.com/nymtech/nym/issues/7400)),
 then fails loudly. It never falls back to clearnet.
+
+If something already listens on the SOCKS5 port, AgentMix refuses to trust
+that unknown service as the Nym mixnet. Stop it, choose another
+`--socks-port`, or pass `--reuse-tunnel` only when you started
+`nym-socks5-client` yourself. Custom ports are passed to the official client
+with `--host 127.0.0.1 --port <n>`.
 
 Every `llm` call prints the exit IP it used (`--json` carries `exitIp`),
 so a rotation run is provable from its own output: 3 calls with
@@ -139,9 +152,11 @@ provider is the fallback only. Latency-based gateway selection is unusable
 ## Latency (honest numbers)
 
 Mixnet runs on InstaBox hermes-lab, gateway gw-us-01 + Oceanus us-node2,
-direct IP `34.215.243.36`, exit IP `15.204.253.244`. These are single-run
-observations (n=1–2 per operation), not the 10-run table yet — the M2 live
-run (`scripts/live-m2.sh` step 3) collects direct-vs-mixnet, 10 runs each.
+direct IP `34.215.243.36`, exit IP `15.204.253.244`. The M2 run completed
+the 10-run direct-vs-mixnet table: direct TTFB mean **~0.198 s** (range
+0.179–0.214 s), mixnet mean **~2.001 s** (range 1.687–2.381 s), **20/20
+succeeded**. Raw log: [`examples/live-m2-latency.txt`](examples/live-m2-latency.txt).
+Earlier single-run observations are kept below for context.
 
 | Operation | Mixnet | Direct | Run |
 |---|---|---|---|
@@ -162,6 +177,7 @@ and the defaults never pick at random.
 ## Tests
 
 ```sh
+npm run typecheck   # TypeScript, no emit
 npm test            # deterministic unit tests (fake SOCKS5 server, no network)
 npm run test:live   # live mixnet test — needs MIXAGENT_LIVE=1 + a running tunnel
 ```
@@ -178,11 +194,14 @@ for the exact box run).
   presets. Live LLM call via the mixnet returned 200 (`PONG`,
   gemini-3-flash-preview), exit IP `15.204.253.244` ≠ direct
   `34.215.243.36`. Full report: `M1-REPORT.md`.
-- **M2** (2026-11-30, this release): `audit` (sealed-namespace leak
-  report, `leaked: 0` as pass) + latency table + Phase 2 forum report
-  draft. Live audit PASS (`leaked: 0`); rotation MET on rerun — 2nd
-  distinct exit `40.160.137.75` via us-node3 (§5.1). Full report:
-  `M2-REPORT.md`.
+- **M2** (2026-11-30, v0.2.0): `audit` (sealed-namespace leak report,
+  `leaked: 0` as pass) + latency table + Phase 2 forum report. Live audit
+  PASS (`leaked: 0`); rotation MET on rerun — 2nd distinct exit
+  `40.160.137.75` via us-node3. Full report: `M2-REPORT.md`; forum report:
+  <https://forum.nym.com/t/agentmix-v0-2-0-milestone-2-leak-audit-release-build-with-nym/2848>.
+- **Review status** (2026-12-26): Salazar approved the scope at **10,000 NYM
+  across the two milestones** and said the team will review the deliverables
+  next. Approval is not the same as final payout confirmation.
 
 ## Out of scope
 

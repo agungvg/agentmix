@@ -6,6 +6,7 @@
 
 import net from 'node:net';
 import tls from 'node:tls';
+import { VERSION } from './version.js';
 
 export interface SocksResponse {
   status: number;
@@ -21,9 +22,12 @@ export interface SocksRequestOptions {
   headers?: Record<string, string>;
   body?: string | Buffer;
   timeoutMs?: number;
+  /** Hard cap on buffered response bytes. Default 10 MiB. */
+  maxResponseBytes?: number;
 }
 
 const DEFAULT_TIMEOUT_MS = 120_000;
+const DEFAULT_MAX_RESPONSE_BYTES = 10 * 1024 * 1024;
 
 /**
  * One persistent 'data' listener per socket, with a leftover buffer.
@@ -133,6 +137,10 @@ async function socksConnect(
 
   // CONNECT, domain-name address type.
   const hostBuf = Buffer.from(targetHost, 'utf8');
+  if (hostBuf.length === 0 || hostBuf.length > 255) {
+    socket.destroy();
+    throw new Error('SOCKS5 target hostname must be 1-255 bytes');
+  }
   const req = Buffer.concat([
     Buffer.from([0x05, 0x01, 0x00, 0x03, hostBuf.length]),
     hostBuf,
@@ -217,6 +225,17 @@ export async function socksFetch(
   opts: SocksRequestOptions = {},
 ): Promise<SocksResponse> {
   const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const maxResponseBytes = opts.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES;
+  if (!Number.isInteger(maxResponseBytes) || maxResponseBytes < 1) {
+    throw new Error('maxResponseBytes must be a positive integer');
+  }
+  const method = opts.method ?? 'GET';
+  if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(method)) throw new Error(`invalid HTTP method: ${method}`);
+  for (const [k, v] of Object.entries(opts.headers ?? {})) {
+    if (!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(k) || /[\r\n]/.test(v)) {
+      throw new Error(`invalid HTTP header: ${k}`);
+    }
+  }
   const u = new URL(url);
   if (u.protocol !== 'http:' && u.protocol !== 'https:') {
     throw new Error(`socksFetch only supports http(s) (got ${u.protocol})`);
@@ -251,9 +270,9 @@ export async function socksFetch(
     : null;
   const path = (u.pathname || '/') + (u.search || '');
   const lines = [
-    `${opts.method ?? 'GET'} ${path} HTTP/1.1`,
+    `${method} ${path} HTTP/1.1`,
     `Host: ${u.host}`,
-    'User-Agent: agentmix/0.1.0',
+    `User-Agent: agentmix/${VERSION}`,
     'Accept: */*',
     'Connection: close',
   ];
@@ -262,8 +281,9 @@ export async function socksFetch(
   const request = Buffer.concat([Buffer.from(lines.join('\r\n') + '\r\n\r\n'), bodyBuf ?? Buffer.alloc(0)]);
 
   const chunks: Buffer[] = [];
+  let receivedBytes = 0;
   // Any bytes the SOCKS5 handshake left buffered belong to the HTTP reply.
-  if (handshakeLeftover.length > 0) chunks.push(handshakeLeftover);
+  if (handshakeLeftover.length > 0) { chunks.push(handshakeLeftover); receivedBytes += handshakeLeftover.length; }
   let ttfbMs = -1;
   const result = await new Promise<Buffer>((resolve, reject) => {
     const timer = setTimeout(() => {
@@ -272,6 +292,13 @@ export async function socksFetch(
     }, timeoutMs);
     stream.on('data', (d: Buffer) => {
       if (ttfbMs < 0) ttfbMs = Date.now() - started;
+      receivedBytes += d.length;
+      if (receivedBytes > maxResponseBytes) {
+        clearTimeout(timer);
+        stream.destroy();
+        reject(new Error(`response from ${u.host} exceeded ${maxResponseBytes} bytes`));
+        return;
+      }
       chunks.push(d);
     });
     stream.on('end', () => {

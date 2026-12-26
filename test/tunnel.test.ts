@@ -1,5 +1,8 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
-import { buildInitArgs, buildRunArgs, fetchDescribedNodes, isPortOpen, newIdentityId } from '../src/tunnel.js';
+import { buildInitArgs, buildRunArgs, fetchDescribedNodes, isPortOpen, newIdentityId, validateIdentityId, verifyExistingIdentity } from '../src/tunnel.js';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { DEFAULT_GATEWAY, DEFAULT_PROVIDER } from '../src/presets.js';
 
 afterEach(() => {
@@ -49,8 +52,26 @@ describe('tunnel arg building', () => {
     expect(args).not.toContain(DEFAULT_GATEWAY.ed25519);
   });
 
-  it('run takes only the identity id', () => {
-    expect(buildRunArgs('mixagent-abc')).toEqual(['run', '--id', 'mixagent-abc']);
+  it('run pins loopback host + requested port', () => {
+    expect(buildRunArgs('mixagent-abc')).toEqual([
+      'run', '--id', 'mixagent-abc', '--host', '127.0.0.1', '--port', '1080',
+    ]);
+    expect(buildRunArgs('mixagent-abc', 11080)).toContain('11080');
+    expect(() => buildRunArgs('mixagent-abc', 70000)).toThrow(/invalid SOCKS5 port/);
+  });
+
+  it('identity ids cannot traverse paths', () => {
+    expect(validateIdentityId('mixagent-abc_1')).toBe('mixagent-abc_1');
+    expect(() => validateIdentityId('../escape')).toThrow(/identity id/);
+    expect(() => validateIdentityId('a/b')).toThrow(/identity id/);
+  });
+
+  it('existing identity config must match requested gateway/provider', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'agentmix-id-'));
+    mkdirSync(join(dir, 'config'));
+    writeFileSync(join(dir, 'config', 'config.toml'), `${DEFAULT_GATEWAY.ed25519}\n${DEFAULT_PROVIDER.networkRequester}\n`);
+    expect(() => verifyExistingIdentity(dir, { id: 'mixagent-test' })).not.toThrow();
+    expect(() => verifyExistingIdentity(dir, { id: 'mixagent-test', provider: 'OTHER-NR' })).toThrow(/different gateway\/provider/);
   });
 });
 

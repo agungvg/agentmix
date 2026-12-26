@@ -23,9 +23,12 @@ export {
   resolveBinary,
   startClient,
   stopClient,
+  validateIdentityId,
+  verifyExistingIdentity,
 } from './tunnel.js';
 export type { TunnelOptions, RunningTunnel, DescribedNode } from './tunnel.js';
-export { chatCompletion } from './llm.js';
+export { chatCompletion, redactSecrets } from './llm.js';
+export { VERSION } from './version.js';
 export type { ChatResult, ChatOptions } from './llm.js';
 export {
   auditPassed,

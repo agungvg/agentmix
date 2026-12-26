@@ -26,8 +26,8 @@ import {
   type RunningTunnel,
 } from './tunnel.js';
 import { chatCompletion } from './llm.js';
+import { VERSION } from './version.js';
 
-const VERSION = '0.2.0';
 const DIRECT_IP_URL = 'https://checkip.amazonaws.com';
 
 const USAGE = `mixagent ${VERSION} — route agent traffic through the Nym mixnet (no clearnet fallback)
@@ -46,6 +46,7 @@ Tunnel options (all commands):
   --provider-hostname <h> resolve exit provider from the nym-api feed by hostname
   --id <id>               client identity (default: fresh per task/call)
   --socks-port <n>        local SOCKS5 port (default 1080)
+  --reuse-tunnel          reuse a listener you started yourself (default: refuse unknown listeners)
   --timeout <ms>          per-request timeout (default 120000)
 
 Audit options:
@@ -74,16 +75,27 @@ interface CliOptions {
   model?: string;
   out?: string;
   llmPreset?: string;
+  reuseTunnel: boolean;
+}
+
+function parseBoundedInt(raw: string, flag: string, min: number, max: number): number {
+  if (!/^\d+$/.test(raw)) throw new Error(`${flag} must be an integer between ${min} and ${max}`);
+  const n = Number(raw);
+  if (!Number.isSafeInteger(n) || n < min || n > max) {
+    throw new Error(`${flag} must be an integer between ${min} and ${max}`);
+  }
+  return n;
 }
 
 export function parseArgs(argv: string[]): CliOptions {
   const o: CliOptions = {
-    command: argv[0] ?? '',
+    command: argv[0] === '--version' || argv[0] === '-V' ? 'version' : argv[0] === '--help' || argv[0] === '-h' ? 'help' : (argv[0] ?? ''),
     positional: [],
     rotate: 'per-task',
     json: false,
     socksPort: 1080,
     timeoutMs: 120_000,
+    reuseTunnel: false,
   };
   let i = 1;
   let afterDashDash = false;
@@ -116,11 +128,13 @@ export function parseArgs(argv: string[]): CliOptions {
     else if (a === '--out') o.out = flag('--out');
     else if (a === '--llm-preset') o.llmPreset = flag('--llm-preset');
     else if (a === '--id') o.id = flag('--id');
-    else if (a === '--socks-port') o.socksPort = parseInt(flag('--socks-port')!, 10);
-    else if (a === '--timeout') o.timeoutMs = parseInt(flag('--timeout')!, 10);
+    else if (a === '--socks-port') o.socksPort = parseBoundedInt(flag('--socks-port')!, '--socks-port', 1, 65535);
+    else if (a === '--timeout') o.timeoutMs = parseBoundedInt(flag('--timeout')!, '--timeout', 1, 3_600_000);
     else if (a === '--preset') o.preset = flag('--preset');
     else if (a === '--prompt') o.prompt = flag('--prompt');
     else if (a === '--model') o.model = flag('--model');
+    else if (a === '--reuse-tunnel') { o.reuseTunnel = true; i++; }
+    else if (a === '--version' || a === '-V') { o.command = 'version'; i++; }
     else if (a === '--help' || a === '-h') { o.command = 'help'; i++; }
     else if (a.startsWith('--')) throw new Error(`unknown flag ${a}`);
     else { o.positional.push(a); i++; }
@@ -152,6 +166,11 @@ interface TunnelHandle {
  */
 async function ensureTunnel(o: CliOptions, id: string): Promise<TunnelHandle> {
   if (await isPortOpen('127.0.0.1', o.socksPort)) {
+    if (!o.reuseTunnel) {
+      throw new Error(
+        `127.0.0.1:${o.socksPort} already has a listener — refusing to trust an unknown SOCKS5 service as the Nym mixnet. Stop it, choose --socks-port, or pass --reuse-tunnel if you started nym-socks5-client yourself.`,
+      );
+    }
     return { tunnel: { id: 'reused', port: o.socksPort, child: null }, owned: false };
   }
   let gatewayEd = o.gatewayEd;
@@ -304,7 +323,7 @@ async function cmdAudit(o: CliOptions): Promise<number> {
   const auditOpts = { ...o, rotate: 'per-task' as RotateMode };
   const report = await runAudit({
     version: VERSION,
-    gateway: o.gatewayEd ?? DEFAULT_GATEWAY.hostname,
+    gateway: o.gatewayHostname ?? (o.gatewayEd ? '(explicit --gateway)' : DEFAULT_GATEWAY.hostname),
     provider: o.providerHostname ?? (o.provider ? '(explicit --provider)' : DEFAULT_PROVIDER.hostname),
     socksPort: o.socksPort,
     timeoutMs: o.timeoutMs,
@@ -361,8 +380,8 @@ async function cmdCheck(o: CliOptions): Promise<number> {
     directIp: direct,
     exitIp: exit.ip,
     exitIpDiffersFromDirect: different,
-    gateway: o.gatewayEd ?? DEFAULT_GATEWAY.hostname,
-    provider: o.provider ? '(explicit --provider)' : DEFAULT_PROVIDER.hostname,
+    gateway: o.gatewayHostname ?? (o.gatewayEd ? '(explicit --gateway)' : DEFAULT_GATEWAY.hostname),
+    provider: o.providerHostname ?? (o.provider ? '(explicit --provider)' : DEFAULT_PROVIDER.hostname),
     ttfbMs: exit.ttfbMs,
     totalMs: exit.totalMs,
     status: exit.status,
@@ -377,14 +396,17 @@ async function cmdCheck(o: CliOptions): Promise<number> {
 }
 
 async function main(): Promise<number> {
-  const o = parseArgs(process.argv.slice(2));
   try {
+    const o = parseArgs(process.argv.slice(2));
     switch (o.command) {
       case 'fetch': return await cmdFetch(o);
       case 'llm': return await cmdLlm(o);
       case 'run': return await cmdRun(o);
       case 'check': return await cmdCheck(o);
       case 'audit': return await cmdAudit(o);
+      case 'version':
+        console.log(VERSION);
+        return 0;
       case 'help':
       case '--help':
       case '-h':

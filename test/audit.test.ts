@@ -136,6 +136,15 @@ describe('sealed-namespace probe parsing + classification', () => {
     expect(c.status).toBe('pass');
   });
 
+  it('non-loopback interface => inconclusive, never pass', () => {
+    const c = classifySealedProbe({
+      interfaces: ['lo', 'eth0'],
+      dns: 'failed:EAI_AGAIN',
+      tcp: 'failed:ENETUNREACH',
+    });
+    expect(c.status).toBe('inconclusive');
+  });
+
   it('resolved DNS inside the namespace => leak', () => {
     const c = classifySealedProbe({
       interfaces: ['lo'],

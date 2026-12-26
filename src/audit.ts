@@ -107,7 +107,7 @@ export function parseSealedProbeOutput(stdout: string): SealedProbeOutput | null
 /** A sealed namespace leaks when direct DNS resolved or direct TCP connected. */
 export function classifySealedProbe(
   out: SealedProbeOutput,
-): { status: 'pass' | 'leak'; detail: string } {
+): { status: 'pass' | 'leak' | 'inconclusive'; detail: string } {
   const dnsLeaked = out.dns === 'RESOLVED';
   const tcpLeaked = out.tcp === 'CONNECTED';
   const onlyLoopback = out.interfaces.length === 1 && out.interfaces[0] === 'lo';
@@ -117,9 +117,15 @@ export function classifySealedProbe(
       detail: `direct path reachable inside sealed namespace (dns=${out.dns}, tcp=${out.tcp}, interfaces=${out.interfaces.join(',')})`,
     };
   }
+  if (!onlyLoopback) {
+    return {
+      status: 'inconclusive',
+      detail: `sealed namespace was not loopback-only (interfaces: ${out.interfaces.join(',') || '(none)'}; dns ${out.dns}, tcp ${out.tcp}) — cannot prove isolation`,
+    };
+  }
   return {
     status: 'pass',
-    detail: `no direct path inside sealed namespace (dns ${out.dns}, tcp ${out.tcp}, interfaces: ${out.interfaces.join(',')}${onlyLoopback ? ' — loopback only' : ''})`,
+    detail: `no direct path inside sealed namespace (dns ${out.dns}, tcp ${out.tcp}, interfaces: lo — loopback only)`,
   };
 }
 

@@ -232,14 +232,34 @@ cd ~/workspace/grants/nym-squad-league/agentmix && npm ci && npm run build && np
 then fill §5 here with the real audit + rotation + latency outputs, and
 M2 acceptance is decided on evidence.
 
-## 7. Ready but NOT published (needs Lyso's separate tap each)
+## 7. PUBLISHED — 2026-11-30 ~11:52 WIB (Lyso tap "Gas publish + posting Phase 2")
 
-- **Release:** `RELEASE-NOTES-v0.2.0.md` written; `git tag v0.2.0` command
-  is in it but NOT executed (git inside the repo is covered by the same
-  flag). No push, no GitHub release created.
-- **Phase 2 forum report:** `PHASE2-REPORT-DRAFT.md` written, NOT posted.
-  It has placeholders for the live numbers (§5) — it must not be posted
-  until the live run fills them.
-- No forum posts, no GitHub push/PR/release, no money spent, no
-  keys/seeds in any file or log (Gemini key handling unchanged from M1:
-  env-only, `AIza` redacted).
+- **Repo:** https://github.com/agungvg/agentmix — PUBLIC, main branch, MIT.
+  Remote HEAD `c5ff8400d061331aabf01c290065e81430becfb6` (API-authored
+  commit `61280a11`, "v0.2.0: audit + release (M2)"); tree verified
+  40/40 files. Public page checked: README renders, 1 release, 1 tag.
+- **Release:** https://github.com/agungvg/agentmix/releases/tag/v0.2.0 —
+  tag `v0.2.0` (annotated tag object `84e55f6f42a9db56fa47593f07e604a16bec8d5a`,
+  release id 462929517, not a draft), body = RELEASE-NOTES-v0.2.0.md
+  (live numbers filled in before publish).
+- **Local vs remote SHAs differ by design:** local commit `684393b` /
+  local tag `e22db02` vs API-authored `61280a11` / `84e55f6f` — content
+  identical, SHAs differ because the push went through the Git Data API.
+- **Push friction (worth remembering):** `api_push_follow.py` has NO
+  seed step — a brand-new empty repo 409s on blob creation; seeded via
+  Contents API PUT README.md (commit `20b5b68`) first. Then the tree
+  POST 404d deterministically on ONE entry: `.github/workflows/ci.yml`
+  — bisected entry by entry (minimal tree 201, any tree containing that
+  path 404, same blob at any other path 201). Contents API PUT to
+  `.github/workflows/` 404s too, while `.github/probe-scope.txt` PUT
+  201 + DELETE 200. Root cause: the GitHub PAT has `repo` scope but
+  NOT `workflow` scope — GitHub answers 404 for workflow-file writes
+  without it. **So `ci.yml` is NOT in the published repo** (40/41
+  files); the local file stays in the repo dir. Fix: add CI via the
+  GitHub web UI, or re-issue the PAT with `workflow` scope and push
+  the file. The two probe commits (create + delete of the probe file)
+  are in history; net tree effect is nil.
+- **Phase 2 forum report:** `PHASE2-REPORT-DRAFT.md` still NOT posted —
+  that is the separate step after this publish.
+- No forum posts in this step, no money spent, no keys/seeds in any
+  file/commit/log (leak-grep clean before push).

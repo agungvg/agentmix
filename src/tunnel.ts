@@ -5,7 +5,8 @@
 // AgentMix never falls back to a direct connection.
 
 import { spawn, type ChildProcess } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import net from 'node:net';
@@ -28,12 +29,19 @@ export function resolveBinary(explicit?: string): string {
   return explicit ?? process.env.MIXAGENT_NYM_BIN ?? 'nym-socks5-client';
 }
 
+export function validateIdentityId(id: string): string {
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(id)) {
+    throw new Error('identity id must be 1-64 chars: letters, digits, hyphen or underscore');
+  }
+  return id;
+}
+
 export function clientConfigDir(id: string): string {
-  return join(homedir(), '.nym', 'socks5-clients', id);
+  return join(homedir(), '.nym', 'socks5-clients', validateIdentityId(id));
 }
 
 export function newIdentityId(prefix = 'mixagent'): string {
-  const rand = Math.random().toString(16).slice(2, 8);
+  const rand = randomBytes(4).toString('hex');
   return `${prefix}-${Date.now().toString(36)}-${rand}`;
 }
 
@@ -50,8 +58,51 @@ export function buildInitArgs(o: Required<Pick<TunnelOptions, 'id'>> & TunnelOpt
   return args;
 }
 
-export function buildRunArgs(id: string): string[] {
-  return ['run', '--id', id];
+export function buildRunArgs(id: string, port = 1080): string[] {
+  validateIdentityId(id);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error(`invalid SOCKS5 port: ${port}`);
+  }
+  // Official nym-socks5-client: --host/--port override stored values for
+  // this run. Passing them makes --socks-port real instead of silently
+  // waiting on a port the client never opened.
+  return ['run', '--id', id, '--host', '127.0.0.1', '--port', String(port)];
+}
+
+/**
+ * An existing identity is bound to the gateway/provider chosen at init.
+ * Silently reusing it after the caller asked for another gateway/provider
+ * would make reports lie, so verify the stored config text when present.
+ * If the config cannot be found/read, fail closed and ask for a fresh id.
+ */
+export function verifyExistingIdentity(configDir: string, o: TunnelOptions): void {
+  const wanted = [o.provider ?? DEFAULT_PROVIDER.networkRequester, o.gatewayEd ?? DEFAULT_GATEWAY.ed25519]
+    .filter((v): v is string => Boolean(v));
+  let haystack = '';
+  const walk = (dir: string, depth: number): void => {
+    if (depth > 3 || haystack.length > 1_000_000) return;
+    let entries;
+    try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const full = join(dir, e.name);
+      if (e.isDirectory()) walk(full, depth + 1);
+      else if (/\.(toml|json|txt)$/i.test(e.name)) {
+        try { haystack += readFileSync(full, 'utf8') + '\n'; } catch { /* unreadable config handled below */ }
+      }
+    }
+  };
+  walk(configDir, 0);
+  if (!haystack) {
+    throw new Error(
+      `identity "${o.id}" already exists but its config could not be verified — use a fresh --id`,
+    );
+  }
+  const missing = wanted.filter((v) => !haystack.includes(v));
+  if (missing.length > 0) {
+    throw new Error(
+      `identity "${o.id}" was initialised with a different gateway/provider — use a fresh --id for the requested route`,
+    );
+  }
 }
 
 function runAndCapture(
@@ -90,7 +141,12 @@ export async function initIdentity(
   o: TunnelOptions,
   timeoutMs = 120_000,
 ): Promise<void> {
-  if (existsSync(clientConfigDir(o.id))) return;
+  validateIdentityId(o.id);
+  const configDir = clientConfigDir(o.id);
+  if (existsSync(configDir)) {
+    verifyExistingIdentity(configDir, o);
+    return;
+  }
   const args = buildInitArgs(o as Required<Pick<TunnelOptions, 'id'>> & TunnelOptions);
   const { code, stdout, stderr } = await runAndCapture(binary, args, timeoutMs);
   if (code !== 0) {
@@ -138,7 +194,7 @@ export async function startClient(
   timeoutMs = 90_000,
 ): Promise<RunningTunnel> {
   const port = o.port ?? 1080;
-  const child = spawn(binary, buildRunArgs(o.id), {
+  const child = spawn(binary, buildRunArgs(o.id, port), {
     detached: true,
     stdio: 'ignore',
   });

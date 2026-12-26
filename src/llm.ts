@@ -27,10 +27,11 @@ export interface ChatOptions {
   timeoutMs?: number;
 }
 
-function redact(text: string): string {
-  // Never let a bearer token slip into an error message.
+export function redactSecrets(text: string): string {
+  // Never let a provider token slip into an error message or log.
   return text
-    .replace(/sk-[A-Za-z0-9_-]{8,}/g, 'sk-***')
+    .replace(/Bearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, 'Bearer ***')
+    .replace(/\b(?:(?:sk-ant|sk-proj|sk|xai)-|gsk_)[A-Za-z0-9_-]{8,}\b/g, '***')
     .replace(/AIza[0-9A-Za-z_-]{10,}/g, 'AIza***')
     .slice(0, 500);
 }
@@ -60,14 +61,22 @@ export async function chatCompletion(o: ChatOptions): Promise<ChatResult> {
   });
   if (res.status < 200 || res.status >= 300) {
     throw new Error(
-      `LLM call failed: HTTP ${res.status} from ${o.preset.name}: ${redact(res.body.toString('utf8'))}`,
+      `LLM call failed: HTTP ${res.status} from ${o.preset.name}: ${redactSecrets(res.body.toString('utf8'))}`,
     );
   }
-  const json = JSON.parse(res.body.toString('utf8')) as {
-    choices?: Array<{ message?: { content?: string } }>;
+  let json: {
+    choices?: Array<{ message?: { content?: string | Array<{ text?: string }> } }>;
     model?: string;
   };
-  const content = json.choices?.[0]?.message?.content ?? '';
+  try {
+    json = JSON.parse(res.body.toString('utf8'));
+  } catch {
+    throw new Error(`LLM call returned invalid JSON (HTTP ${res.status}): ${redactSecrets(res.body.toString('utf8'))}`);
+  }
+  const rawContent = json.choices?.[0]?.message?.content;
+  const content = Array.isArray(rawContent)
+    ? rawContent.map((part) => part.text ?? '').join('')
+    : (rawContent ?? '');
   if (!content) {
     throw new Error(`LLM call returned no content (HTTP ${res.status})`);
   }

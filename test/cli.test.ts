@@ -47,6 +47,19 @@ describe('CLI arg parsing', () => {
     expect(() => parseArgs(['fetch', 'https://x', '--bogus'])).toThrow(/unknown flag/);
   });
 
+  it('version + reuse-tunnel flags parse', () => {
+    expect(parseArgs(['--version']).command).toBe('version');
+    expect(parseArgs(['check', '--reuse-tunnel']).reuseTunnel).toBe(true);
+    expect(parseArgs(['check']).reuseTunnel).toBe(false);
+  });
+
+  it('numeric flags are bounded integers', () => {
+    expect(parseArgs(['check', '--socks-port', '11080']).socksPort).toBe(11080);
+    expect(() => parseArgs(['check', '--socks-port', '0'])).toThrow(/--socks-port/);
+    expect(() => parseArgs(['check', '--socks-port', '70000'])).toThrow(/--socks-port/);
+    expect(() => parseArgs(['check', '--timeout', 'NaN'])).toThrow(/--timeout/);
+  });
+
   it('bad rotate value throws', () => {
     expect(() => parseArgs(['fetch', 'https://x', '--rotate', 'daily'])).toThrow();
   });

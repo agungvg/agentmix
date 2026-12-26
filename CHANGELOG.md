@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased — deliverables-review hardening (local, not published)
+
+- Custom `--socks-port` is now passed to `nym-socks5-client run`
+  (`--host 127.0.0.1 --port <n>`); previously the CLI waited on a port the
+  client had never opened.
+- Unknown listeners on the SOCKS5 port are refused by default. Reusing a
+  tunnel you started yourself requires explicit `--reuse-tunnel`.
+- Existing identities are verified against the requested gateway/provider
+  before reuse; identity ids are validated and generated with crypto random.
+- CLI: `--version`, bounded integer validation for `--socks-port`/`--timeout`,
+  clean parse errors, correct gateway/provider labels in `check`/`audit`.
+- SOCKS5 fetch: header/method validation, hostname length check, response
+  size cap (default 10 MiB), current User-Agent version.
+- LLM errors redact bearer/Groq/OpenAI/Anthropic/xAI/Gemini-shaped tokens;
+  array-shaped chat content and invalid JSON are handled explicitly.
+- Audit: a sealed namespace that is not loopback-only is inconclusive, never
+  a pass.
+- Docs/package: static website in `docs/`, publishing checklist, security
+  model, package metadata/exports/files, hardened CI workflow locally
+  (still needs the workflow-scope publish step in `PUBLISHING.md`).
+
 ## v0.2.0 — 2026-11-30 (M2: audit + release)
 
 - `mixagent audit` — sealed-namespace leak audit. Six probes

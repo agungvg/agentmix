@@ -112,6 +112,23 @@ describe('socksFetch through a fake SOCKS5', () => {
     ).rejects.toThrow();
   });
 
+  it('header injection is rejected before connecting', async () => {
+    await expect(
+      socksFetch(`http://localhost:${httpPort}/`, '127.0.0.1', socksPort, {
+        headers: { 'X-Test': 'ok\r\nInjected: 1' },
+      }),
+    ).rejects.toThrow(/invalid HTTP header/);
+  });
+
+  it('response size cap fails closed', async () => {
+    await expect(
+      socksFetch(`http://localhost:${httpPort}/big`, '127.0.0.1', socksPort, {
+        timeoutMs: 5_000,
+        maxResponseBytes: 16,
+      }),
+    ).rejects.toThrow(/exceeded 16 bytes/);
+  });
+
   it('non-http(s) URL throws', async () => {
     await expect(
       socksFetch('ftp://example.com/', '127.0.0.1', socksPort),
