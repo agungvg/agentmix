@@ -341,6 +341,54 @@ footer{border-top:1px solid var(--line);padding:32px 0 44px;color:var(--slate);f
   .stamp{opacity:1;transform:rotate(-9deg)}
   .ticker-track{animation:none}
 }
+
+/* ===== dashboard + tutorial (premium, 2027-01-02) ===== */
+.dash{padding:72px 0 8px}.dash h2,.tut h2{font-size:clamp(36px,5vw,64px);line-height:.95;text-transform:uppercase;margin:12px 0 14px}
+.dash .intro,.tut .intro{color:#c6cadd;max-width:820px;font-size:17px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0}
+.kpi{background:linear-gradient(180deg,var(--night3),var(--night2));border:1px solid var(--slate-dim);border-radius:16px;padding:20px;min-width:0}
+.kpi span{display:block;font:700 10.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--slate)}
+.kpi strong{display:block;font-size:38px;line-height:1.05;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.kpi strong em{font-style:normal;color:var(--signal)} .kpi small{color:#aeb6d8;font-size:13px}
+.dgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+.dpanel{background:var(--night2);border:1px solid var(--slate-dim);border-radius:18px;padding:22px;min-width:0}
+.dpanel h3{margin:0 0 6px;font-size:22px}.dpanel .sub{color:var(--slate);font-size:14px;margin:0 0 16px}
+.badge{display:inline-block;font:800 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--brass);color:var(--brass);border-radius:999px;padding:4px 10px;vertical-align:middle}
+.badge.live{border-color:#3ddc97;color:#3ddc97}.badge.rec{border-color:var(--signal);color:var(--signal)}
+.probe-list{display:grid;gap:10px;margin-top:14px}
+.probe{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:start;background:#0b0d17;border:1px solid var(--line);border-radius:12px;padding:13px 15px;opacity:.55;transition:opacity .3s,border-color .3s}
+.probe.run{opacity:1;border-color:var(--brass)} .probe.done{opacity:1}
+.probe .ic{width:24px;height:24px;border-radius:50%;border:2px solid var(--slate-dim);display:grid;place-items:center;font:900 13px var(--mono);color:var(--slate)}
+.probe.done .ic{border-color:#3ddc97;color:#3ddc97}.probe.warn .ic{border-color:var(--brass);color:var(--brass)}.probe.fail .ic{border-color:var(--signal);color:var(--signal)}
+.probe b{font:800 14px var(--mono)} .probe p{margin:3px 0 0;color:#b9bed8;font-size:13.5px;overflow-wrap:anywhere}
+.probe .st{font:900 11px var(--mono);letter-spacing:.1em;color:var(--slate)} .probe.done .st{color:#3ddc97}.probe.warn .st{color:var(--brass)}.probe.fail .st{color:var(--signal)}
+.progress{height:10px;background:#0b0d17;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:16px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brass),var(--signal));transition:width .5s var(--ease)}
+.score-wrap{display:flex;gap:20px;align-items:center}.score-ring{flex:0 0 auto}
+.score-num{font-size:44px;font-weight:900;line-height:1}.score-lab{font:700 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--slate)}
+table.dtab{width:100%;border-collapse:collapse;font-size:14px}table.dtab th,table.dtab td{padding:10px 8px;border-bottom:1px dashed var(--line);text-align:left;vertical-align:top}
+table.dtab th{font:800 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--slate)}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.feat{background:var(--night2);border:1px solid var(--line);border-radius:16px;padding:20px}.feat h4{margin:0 0 8px;font-size:18px}.feat p{color:#b9bed8;font-size:14.5px;margin:0}.feat code{display:block;margin-top:12px;background:#0b0d17;border:1px solid var(--line);border-radius:9px;padding:10px 12px;overflow-wrap:anywhere;font-size:12.5px}
+.timeline{display:grid;gap:0;margin-top:8px}.tl{display:grid;grid-template-columns:110px 22px 1fr;gap:14px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.tl time{font:800 12.5px var(--mono);color:var(--brass)} .tl .dot{width:13px;height:13px;border-radius:50%;background:var(--signal);margin-top:4px;box-shadow:0 0 0 5px rgba(255,92,57,.15)}
+.tl b{display:block}.tl p{margin:3px 0 0;color:#b9bed8;font-size:14px}
+.tut{padding:64px 0 10px}
+.steps{display:grid;gap:14px;margin-top:26px}
+.step{background:var(--night2);border:1px solid var(--slate-dim);border-radius:18px;padding:22px;display:grid;grid-template-columns:64px 1fr;gap:20px}
+.step .no{width:56px;height:56px;border-radius:16px;background:var(--paper);color:var(--ink);display:grid;place-items:center;font-size:26px;font-weight:900}
+.step h3{margin:2px 0 8px;font-size:22px}.step p{color:#c6cadd;margin:0 0 12px;max-width:820px}
+.step pre{min-height:0;max-height:none;border:1px solid var(--line);border-radius:12px;background:#0b0d17;padding:16px 18px;font-size:13.5px}
+.step label.chk{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:800;cursor:pointer;min-height:44px}
+.step label.chk input{width:22px;height:22px;accent-color:var(--signal)}
+.step.done{border-color:#3ddc97}.step.done .no{background:#3ddc97}
+.tut-progress{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:20px;background:var(--paper);color:var(--ink);border-radius:14px;padding:16px 20px}
+.tut-progress strong{font-size:26px}.tut-progress .progress{flex:1;min-width:160px;margin:0;background:#ddd2b8;border-color:#c9bb98}
+canvas#latChart{width:100%;height:auto;display:block;background:#0b0d17;border:1px solid var(--line);border-radius:12px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font:700 12px var(--mono);color:var(--slate);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:7px}
+@media(max-width:960px){.kpis{grid-template-columns:1fr 1fr}.dgrid{grid-template-columns:1fr}.feat-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.dash,.tut{padding-top:42px}.kpis{gap:10px}.kpi{padding:15px}.kpi strong{font-size:29px}.feat-grid{grid-template-columns:1fr}.step{grid-template-columns:1fr;gap:12px;padding:17px}.step .no{width:46px;height:46px;font-size:21px}.dpanel{padding:16px}.tl{grid-template-columns:82px 18px 1fr;gap:10px}.probe{grid-template-columns:26px 1fr}.probe .st{grid-column:2}table.dtab{font-size:13px}}
 </style>
 </head>
 <body>
@@ -354,13 +402,13 @@ footer{border-top:1px solid var(--line);padding:32px 0 44px;color:var(--slate);f
       AgentMix <small>night dispatch</small>
     </a>
     <nav class="nav" aria-label="Primary">
-      <a href="#builder">Builder</a><a href="#route">Route</a><a href="#prove">Prove</a><a href="#limits">Limits</a><a href="#faq">FAQ</a>
+      <a href="#dashboard">Dashboard</a><a href="#tutorial">Tutorial</a><a href="#builder">Builder</a><a href="#route">Route</a><a href="#prove">Prove</a><a href="#limits">Limits</a><a href="#faq">FAQ</a>
     </nav>
     <a class="btn ghost small" href="https://github.com/agungvg/agentmix">GitHub</a>
   </div>
 </header>
 <nav class="mnav" aria-label="Sections">
-  <a href="#builder">Builder</a><a href="#route">Route</a><a href="#prove">Prove</a><a href="#limits">Limits</a><a href="#faq">FAQ</a>
+  <a href="#dashboard">Dashboard</a><a href="#tutorial">Tutorial</a><a href="#builder">Builder</a><a href="#route">Route</a><a href="#prove">Prove</a><a href="#limits">Limits</a><a href="#faq">FAQ</a>
 </nav>
 
 <main id="top">
@@ -430,6 +478,125 @@ footer{border-top:1px solid var(--line);padding:32px 0 44px;color:var(--slate);f
     </div>
   </div>
 
+
+
+  <!-- ================= DASHBOARD ================= -->
+  <section class="wrap dash" id="dashboard">
+    <div class="eyebrow">Dashboard · live browser checks + recorded mixnet evidence</div>
+    <h2>See it work.<br><span style="color:var(--signal)">Then prove it.</span></h2>
+    <p class="intro">Two honest layers. <b>Live</b> checks run in your browser right now — your public IP, WebRTC candidates, connection, DNS-over-HTTPS and latency. <b>Recorded</b> is the real mixnet audit from 2026-11-30, replayed probe by probe. A browser tab cannot route through Nym; the CLI on your machine does that.</p>
+
+    <div class="kpis">
+      <div class="kpi"><span>Recorded verdict</span><strong>leaked: <em>0</em></strong><small>5 gating probes pass · 1 N/A · inconclusive 0</small></div>
+      <div class="kpi"><span>Exit identities</span><strong>2 exits</strong><small>15.204.253.244 · 40.160.137.75</small></div>
+      <div class="kpi"><span>Latency cost</span><strong>~1.8 s</strong><small>direct ~0.198 s → mixnet ~2.001 s · 20/20 ok</small></div>
+      <div class="kpi"><span>Your browser now</span><strong id="kpiIp">—</strong><small id="kpiIpSub">Run live checks to reveal what sites see</small></div>
+    </div>
+
+    <div class="dgrid">
+      <div class="dpanel">
+        <h3>Live browser audit <span class="badge live">live · this tab</span></h3>
+        <p class="sub">What any website can learn about you before AgentMix. Nothing is uploaded by this page; checks call public echo/DNS endpoints directly from your browser.</p>
+        <div class="toolbar"><button class="btn small" id="liveBtn" type="button">▶ Run live checks</button><button class="chip" id="liveExport" type="button" disabled>Download result JSON</button></div>
+        <div class="progress" aria-hidden="true"><i id="liveBar"></i></div>
+        <div class="probe-list" id="liveProbes"></div>
+      </div>
+      <div>
+        <div class="dpanel" style="margin-bottom:18px">
+          <h3>Exposure score</h3>
+          <p class="sub">Browser-visible signals only. Lower is quieter. This is not an anonymity grade.</p>
+          <div class="score-wrap">
+            <svg class="score-ring" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Exposure score ring">
+              <circle cx="64" cy="64" r="54" fill="none" stroke="#1e2238" stroke-width="13"/>
+              <circle id="scoreArc" cx="64" cy="64" r="54" fill="none" stroke="#ff5c39" stroke-width="13" stroke-linecap="round" stroke-dasharray="339" stroke-dashoffset="339" transform="rotate(-90 64 64)" style="transition:stroke-dashoffset .8s cubic-bezier(.22,1,.36,1)"/>
+              <text id="scoreText" x="64" y="72" text-anchor="middle" fill="#f3ead8" font-size="34" font-weight="900">—</text>
+            </svg>
+            <div><div class="score-num" id="scoreWord">Not run</div><div class="score-lab">run live checks</div>
+            <p class="sub" style="margin-top:10px">AgentMix hides the agent's network path. It does not hide account identity, request content, or timing from the provider.</p></div>
+          </div>
+        </div>
+        <div class="dpanel">
+          <h3>Recorded mixnet audit <span class="badge rec">recorded · 2026-11-30</span></h3>
+          <p class="sub">Replay the six real probes. Gateway gw-us-01.nym.aethergate.org · exit provider nym-exit.us-node2.oceanus.li.</p>
+          <div class="toolbar"><button class="btn small" id="replayAuditBtn" type="button">▶ Replay audit</button><span class="hint" id="replayAuditMeta">leaked: 0 · PASS</span></div>
+          <div class="progress" aria-hidden="true"><i id="auditBar"></i></div>
+          <div class="probe-list" id="auditProbes"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dgrid" style="margin-top:18px">
+      <div class="dpanel">
+        <h3>Latency, honestly</h3>
+        <p class="sub">Recorded means over 10 runs each. Privacy costs about ten times the direct wait — budget for it, retry once on a fresh identity, never fall back.</p>
+        <canvas id="latChart" width="720" height="300" role="img" aria-label="Bar chart: direct 0.198 seconds versus mixnet 2.001 seconds"></canvas>
+        <div class="legend"><span><i style="background:#8b96c4"></i>direct ~0.198 s (0.179–0.214)</span><span><i style="background:#ff5c39"></i>mixnet ~2.001 s (1.687–2.381)</span></div>
+      </div>
+      <div class="dpanel">
+        <h3>Evidence timeline</h3>
+        <p class="sub">Every milestone shipped with raw logs. Failed attempts stay in the record.</p>
+        <div class="timeline">
+          <div class="tl"><time>2026-11-30</time><span class="dot"></span><div><b>M0 — first mixnet fetch</b><p>Exit 15.204.253.244 ≠ direct 34.215.243.36 · TTFB 1.989 s.</p></div></div>
+          <div class="tl"><time>2026-11-30</time><span class="dot"></span><div><b>M1 — router + LLM presets</b><p>Gemini call via mixnet: HTTP 200, PONG. Rotation, run, fetch.</p></div></div>
+          <div class="tl"><time>2026-11-30</time><span class="dot"></span><div><b>M2 — leak audit v0.2.0</b><p>leaked: 0 · second exit 40.160.137.75 · latency 20/20.</p></div></div>
+          <div class="tl"><time>2026-12-26</time><span class="dot"></span><div><b>Scope approved</b><p>10,000 NYM across two milestones; deliverables under review. Approval ≠ payout confirmation.</p></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feat-grid" aria-label="All AgentMix features">
+      <div class="feat"><h4>fetch</h4><p>One URL through the mixnet. Exit IP printed beside direct IP, so output checks itself.</p><code>mixagent fetch https://checkip.amazonaws.com</code></div>
+      <div class="feat"><h4>check</h4><p>Prove routing: three direct samples versus the exit identity you actually used.</p><code>mixagent check</code></div>
+      <div class="feat"><h4>llm</h4><p>Real provider calls — Gemini, Groq, OpenRouter presets. Key stays in your environment.</p><code>mixagent llm --preset gemini --rotate per-call --json</code></div>
+      <div class="feat"><h4>audit</h4><p>Six probes, sealed namespace, JSON + Markdown receipt. Inconclusive fails. No silent pass.</p><code>mixagent audit --out examples/audit --llm-preset gemini</code></div>
+      <div class="feat"><h4>run</h4><p>Route any ALL_PROXY-honouring tool, curl first. Unknown listeners refused by default.</p><code>mixagent run -- curl -s https://checkip.amazonaws.com</code></div>
+      <div class="feat"><h4>Rotation</h4><p>Per-call, per-task, or off. Fresh identity, fresh exit; one retry, then fail closed.</p><code>--rotate per-call | per-task | off</code></div>
+    </div>
+
+    <div class="dpanel" style="margin-top:18px;overflow:auto">
+      <h3>Provider presets</h3>
+      <p class="sub">Built-in endpoints. Custom OpenAI-compatible URLs use the routed-curl path in the builder below — no pretend flags.</p>
+      <table class="dtab"><thead><tr><th>Preset</th><th>Endpoint</th><th>Default model</th><th>Key env</th><th>Timeout</th></tr></thead>
+      <tbody>
+        <tr><td><b>gemini</b></td><td>generativelanguage.googleapis.com/v1beta/openai</td><td>gemini-3-flash-preview</td><td><code>GEMINI_API_KEY</code></td><td>120 s</td></tr>
+        <tr><td><b>groq</b></td><td>api.groq.com/openai/v1</td><td>llama-3.3-70b-versatile</td><td><code>GROQ_API_KEY</code></td><td>120 s</td></tr>
+        <tr><td><b>openrouter</b></td><td>openrouter.ai/api/v1</td><td>meta-llama/llama-3.3-70b-instruct:free</td><td><code>OPENROUTER_API_KEY</code></td><td>120 s</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <!-- ================= TUTORIAL ================= -->
+  <section class="wrap tut" id="tutorial">
+    <div class="eyebrow">Tutorial · from zero to a stamped receipt</div>
+    <h2>Eight steps.<br><span style="color:var(--signal)">No shortcuts.</span></h2>
+    <p class="intro">Follow in order, tick each step. Progress saves in this browser. You need Node 20+, the official <code>nym-socks5-client</code> binary, and your own provider key. AgentMix holds no keys and runs no server.</p>
+    <div class="tut-progress"><strong id="tutCount">0 / 8</strong><div class="progress"><i id="tutBar"></i></div><span id="tutWord">Start with prerequisites.</span><button class="chip" id="tutReset" type="button">Reset progress</button></div>
+    <div class="steps" id="tutSteps">
+      <article class="step"><div class="no">1</div><div><h3>Prerequisites</h3><p>Node 20 or newer, git, and the official Nym SOCKS5 client (v1.1.90+) on your PATH — or point <code>MIXAGENT_NYM_BIN</code> at it. No account, no wallet, no hosted proxy.</p><pre>node --version
+nym-socks5-client --version</pre><label class="chk"><input type="checkbox" data-step="0"> Both print a version</label></div></article>
+      <article class="step"><div class="no">2</div><div><h3>Install from source</h3><p>Clone, install locked dependencies, build, link the <code>mixagent</code> command. Prefer not to link? Run <code>node dist/cli.js</code> instead, same verbs.</p><pre>git clone https://github.com/agungvg/agentmix.git
+cd agentmix
+npm ci
+npm run build
+npm link
+mixagent --version</pre><label class="chk"><input type="checkbox" data-step="1"> mixagent prints 0.2.0</label></div></article>
+      <article class="step"><div class="no">3</div><div><h3>First routed fetch</h3><p>Fetch an IP echo through the mixnet. Compare the printed exit IP with your direct IP — they must differ. First tunnel start can take a few seconds; that is the mixnet, not a hang.</p><pre>mixagent fetch https://checkip.amazonaws.com
+mixagent check</pre><label class="chk"><input type="checkbox" data-step="2"> Exit IP differs from direct IP</label></div></article>
+      <article class="step"><div class="no">4</div><div><h3>Your first LLM call</h3><p>Put the key in your own environment — never in a file AgentMix reads, never in chat. The JSON output carries <code>exitIp</code>, so the call proves its own route.</p><pre>export GEMINI_API_KEY=...
+mixagent llm --preset gemini \
+  --prompt "Reply with exactly the word PONG." \
+  --rotate per-call --json</pre><label class="chk"><input type="checkbox" data-step="3"> Reply is PONG and exitIp is present</label></div></article>
+      <article class="step"><div class="no">5</div><div><h3>Rotate identity</h3><p>Per-call gives a fresh identity and exit every call; per-task once per command; off reuses the mixagent identity. A different exit needs a different exit provider — resolve one with <code>--provider-hostname</code>. Three per-call runs should show at least two exit IPs.</p><pre>mixagent llm --preset gemini --rotate per-call --json \
+  --prompt "Reply with exactly the word PONG."
+# repeat 3x, compare exitIp values</pre><label class="chk"><input type="checkbox" data-step="4"> Saw at least two distinct exit IPs</label></div></article>
+      <article class="step"><div class="no">6</div><div><h3>Route your own tools</h3><p><code>run</code> sets <code>ALL_PROXY=socks5h://127.0.0.1:1080</code>. Only tools honouring it are routed — curl does. If something unknown already listens on the port, AgentMix refuses to trust it; stop it, pick <code>--socks-port</code>, or pass <code>--reuse-tunnel</code> only for a tunnel you started.</p><pre>mixagent run -- curl -s https://checkip.amazonaws.com</pre><label class="chk"><input type="checkbox" data-step="5"> curl prints the exit IP, not yours</label></div></article>
+      <article class="step"><div class="no">7</div><div><h3>Run the leak audit</h3><p>Six probes: no-fallback, sealed namespace, WebRTC N/A, IP leak, DNS leak, optional LLM. Pass means <code>leaked: 0</code> and zero gating inconclusive. Anything else exits non-zero — read the JSON, fix the cause, rerun. Never edit a report into passing.</p><pre>mixagent audit --out examples/audit --llm-preset gemini
+cat examples/audit.md</pre><label class="chk"><input type="checkbox" data-step="6"> Report says leaked: 0, verdict PASS</label></div></article>
+      <article class="step"><div class="no">8</div><div><h3>Troubleshoot like an operator</h3><p>Stall or timeout: AgentMix retries once on a fresh identity, then fails loudly — known IPR stall, never a clearnet fallback. Port busy: another <code>--socks-port</code>. Same exit every time: change exit provider hostname. Provider error: availability, not a leak; the audit marks it non-gating. Slow: ~2 s is normal mixnet latency.</p><pre>mixagent check --reuse-tunnel   # only your own tunnel
+mixagent llm --preset groq --rotate per-task \
+  --prompt "Reply with exactly the word PONG."</pre><label class="chk"><input type="checkbox" data-step="7"> I know the failure modes and fixes</label></div></article>
+    </div>
+  </section>
 
   <section class="wrap utility" id="builder">
     <div class="eyebrow">Use it, don't just watch it</div>
@@ -900,6 +1067,129 @@ if(matchMedia('(max-width:640px)').matches){
   wrapAcc([document.querySelector('#limits .rows')],'Limit details',false);
   document.querySelectorAll('.faq details').forEach(d=>d.removeAttribute('open'));
 }
+
+/* ---------- dashboard: live browser audit + recorded replay + tutorial ---------- */
+(function(){
+ const $id=id=>document.getElementById(id);
+ const liveDefs=[
+  {id:'ip',name:'public-ip',desc:'What every site sees as your address right now.'},
+  {id:'webrtc',name:'webrtc-candidates',desc:'Browser peer candidates that can reveal local/public addresses.'},
+  {id:'dns',name:'dns-over-https',desc:'Resolver answer for example.com from this browser.'},
+  {id:'conn',name:'connection',desc:'Network type, effective speed and round-trip estimate.'},
+  {id:'fp',name:'fingerprint-surface',desc:'Timezone, language, screen and platform signals sites collect.'},
+  {id:'lat',name:'direct-latency',desc:'Round trip to a public endpoint, no mixnet involved.'}
+ ];
+ let liveResult=null;
+ function renderLive(state={}){
+  $id('liveProbes').innerHTML=liveDefs.map(d=>{
+   const r=state[d.id]||{st:'WAITING',cls:'',detail:d.desc};
+   const ic=r.cls==='done'?'✓':r.cls==='warn'?'!':r.cls==='fail'?'×':r.cls==='run'?'…':'·';
+   return `<div class="probe ${r.cls}"><span class="ic">${ic}</span><div><b>${d.name}</b><p>${r.detail}</p></div><span class="st">${r.st}</span></div>`;
+  }).join('');
+ }
+ renderLive();
+ async function timed(fn){const t=performance.now();const v=await fn();return{v,ms:Math.round(performance.now()-t)}}
+ async function runLive(){
+  const btn=$id('liveBtn');btn.disabled=true;btn.textContent='Running…';
+  const state={};let score=0,done=0;const out={at:new Date().toISOString(),checks:{}};
+  const set=(id,st,cls,detail,pts)=>{state[id]={st,cls,detail};out.checks[id]={status:st,detail};score+=pts||0;done++;$id('liveBar').style.width=(done/liveDefs.length*100)+'%';renderLive(state)};
+  liveDefs.forEach(d=>state[d.id]={st:'RUNNING',cls:'run',detail:d.desc});renderLive(state);
+  try{
+   const {v,ms}=await timed(async()=>{for(const u of ['https://api.ipify.org?format=json','https://api64.ipify.org?format=json','https://ipwho.is/']){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();if(j.ip)return j}catch{}}throw new Error('all ip echoes blocked')});
+   $id('kpiIp').textContent=v.ip;$id('kpiIpSub').textContent='visible to every site · '+ms+' ms echo';
+   set('ip','EXPOSED','warn',`Public IP ${v.ip} is visible to every site (${ms} ms). AgentMix routes agent calls so providers see an exit IP instead.`,30);
+  }catch(e){set('ip','BLOCKED','done','IP echo unreachable from this browser — blocked, offline, or filtered. Not proof of anonymity.',5)}
+  try{
+   const cands=await new Promise(res=>{
+    if(!window.RTCPeerConnection)return res(null);
+    const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+    const found=[];pc.createDataChannel('probe');
+    pc.onicecandidate=e=>{if(e.candidate){const parts=e.candidate.candidate.split(' ');const addr=parts[4];if(addr&&/^\d+\.\d+\.\d+\.\d+$/.test(addr))found.push(addr);else if(addr&&addr.includes(':'))found.push(addr)}else{pc.close();res([...new Set(found)])}};
+    pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(()=>res(null));
+    setTimeout(()=>{try{pc.close()}catch{}res([...new Set(found)])},3500);
+   });
+   if(cands===null)set('webrtc','N/A','done','WebRTC unavailable in this browser context — no candidate path to probe.',0);
+   else if(cands.length)set('webrtc','CANDIDATES','warn',`ICE candidates exposed: ${cands.slice(0,4).join(', ')}. The AgentMix CLI has no WebRTC path at all.`,20);
+   else set('webrtc','QUIET','done','No ICE candidates gathered in the probe window.',5);
+  }catch(e){set('webrtc','ERROR','fail','WebRTC probe errored: '+e.message,10)}
+  try{
+   const {v,ms}=await timed(async()=>{for(const u of ['https://cloudflare-dns.com/dns-query?name=example.com&type=A','https://dns.google/resolve?name=example.com&type=A']){try{const r=await fetch(u,{headers:{accept:'application/dns-json'}});if(!r.ok)continue;return await r.json()}catch{}}throw new Error('doh blocked')});
+   const ans=(v.Answer||[]).map(a=>a.data).join(', ')||'no A answer';
+   set('dns','RESOLVED','warn',`example.com → ${ans} via DNS-over-HTTPS in ${ms} ms. On the AgentMix fetch path, DNS resolves at the exit (SOCKS5h), never locally.`,10);
+  }catch(e){set('dns','BLOCKED','done','DNS-over-HTTPS unreachable from this browser.',0)}
+  const c=navigator.connection||{};
+  set('conn','VISIBLE','warn',`Effective type ${c.effectiveType||'unknown'} · downlink ${c.downlink?c.downlink+' Mbps':'unknown'} · RTT ${c.rtt!=null?c.rtt+' ms':'unknown'} · data saver ${c.saveData?'on':'off'}.`,10);
+  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'unknown';
+  set('fp','VISIBLE','warn',`Timezone ${tz} · language ${navigator.language} · screen ${screen.width}×${screen.height} · platform ${navigator.platform||'unknown'} · cores ${navigator.hardwareConcurrency||'?'}.`,15);
+  try{
+   const {ms}=await timed(async()=>{await fetch('https://example.com/',{mode:'no-cors',cache:'no-store'})});
+   set('lat','DIRECT','warn',`Direct round trip ~${ms} ms. Recorded mixnet mean was ~2001 ms — privacy costs about 1.8 s.`,5);
+  }catch(e){set('lat','BLOCKED','done','Direct latency probe unreachable.',0)}
+  score=Math.min(100,score);
+  $id('scoreText').textContent=score;
+  $id('scoreArc').style.strokeDashoffset=String(339-(339*score/100));
+  $id('scoreWord').textContent=score>=60?'Wide open':score>=35?'Visible':'Quieter';document.querySelector('.score-lab').textContent='exposure score / 100';
+  out.exposureScore=score;out.note='Browser-visible signals only; not an anonymity grade. Real mixnet routing runs via AgentMix CLI.';
+  liveResult=out;$id('liveExport').disabled=false;
+  btn.disabled=false;btn.textContent='↻ Run live checks again';
+ }
+ $id('liveBtn').addEventListener('click',runLive);
+ $id('liveExport').addEventListener('click',()=>{if(liveResult)download('agentmix-live-browser-audit.json',JSON.stringify(liveResult,null,2),'application/json')});
+
+ /* recorded audit replay */
+ function renderAudit(upto=-1){
+  $id('auditProbes').innerHTML=evidence.map((x,i)=>{
+   const on=i<=upto;
+   return `<div class="probe ${on?'done':''}"><span class="ic">${on?'✓':'·'}</span><div><b>${x.name}</b><p>${on?x.detail:(x.gating?'Gating probe — replay to reveal recorded result.':'Non-gating availability probe.')}</p></div><span class="st">${on?(x.status==='na'?'N/A':'PASS'):'RECORDED'}</span></div>`;
+  }).join('');
+  $id('auditBar').style.width=((upto+1)/evidence.length*100)+'%';
+ }
+ renderAudit();
+ let replaying=false;
+ $id('replayAuditBtn').addEventListener('click',async()=>{
+  if(replaying)return;replaying=true;
+  const btn=$id('replayAuditBtn');btn.disabled=true;btn.textContent='Replaying…';
+  renderAudit(-1);
+  for(let i=0;i<evidence.length;i++){await new Promise(r=>setTimeout(r,reduced?60:650));renderAudit(i);
+   $id('replayAuditMeta').textContent=`probe ${i+1}/${evidence.length} · ${evidence[i].name}`;}
+  $id('replayAuditMeta').textContent='leaked: 0 · gating inconclusive: 0 · PASS';
+  btn.disabled=false;btn.textContent='↻ Replay audit';replaying=false;
+ });
+
+ /* latency chart */
+ (function(){
+  const cv=$id('latChart');if(!cv)return;const x=cv.getContext('2d');
+  const W=cv.width,H=cv.height,base=H-52,max=2.4;
+  x.strokeStyle='rgba(243,234,216,.16)';x.fillStyle='#8b96c4';x.font='700 13px ui-monospace,monospace';
+  [0,.5,1,1.5,2].forEach(v=>{const y=base-(v/max)*(H-100);x.beginPath();x.moveTo(64,y);x.lineTo(W-24,y);x.stroke();x.fillText(v.toFixed(1)+'s',14,y+4)});
+  const bars=[{lab:'direct',v:.198,lo:.179,hi:.214,col:'#8b96c4',cx:230},{lab:'mixnet',v:2.001,lo:1.687,hi:2.381,col:'#ff5c39',cx:510}];
+  bars.forEach(b=>{
+   const h=(b.v/max)*(H-100),y=base-h;
+   x.fillStyle=b.col;x.beginPath();x.roundRect(b.cx-72,y,144,h,8);x.fill();
+   const ylo=base-(b.lo/max)*(H-100),yhi=base-(b.hi/max)*(H-100);
+   x.strokeStyle='#f3ead8';x.lineWidth=3;x.beginPath();x.moveTo(b.cx,yhi);x.lineTo(b.cx,ylo);x.moveTo(b.cx-26,yhi);x.lineTo(b.cx+26,yhi);x.moveTo(b.cx-26,ylo);x.lineTo(b.cx+26,ylo);x.stroke();
+   x.fillStyle='#f3ead8';x.font='900 24px system-ui,sans-serif';x.textAlign='center';
+   x.fillText('~'+b.v.toFixed(3)+' s',b.cx,y-16);
+   x.font='800 15px ui-monospace,monospace';x.fillStyle='#c6cadd';x.fillText(b.lab,b.cx,base+28);x.textAlign='left';
+  });
+ })();
+
+ /* tutorial progress */
+ const boxes=[...document.querySelectorAll('#tutSteps input[data-step]')];
+ const KEY='agentmix-tutorial-v1';
+ let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}
+ function renderTut(){
+  const done=boxes.filter(b=>b.checked).length;
+  boxes.forEach(b=>b.closest('.step').classList.toggle('done',b.checked));
+  $id('tutCount').textContent=done+' / '+boxes.length;
+  $id('tutBar').style.width=(done/boxes.length*100)+'%';
+  $id('tutWord').textContent=done===boxes.length?'Receipt earned. Run the audit on your host and read it.':done===0?'Start with prerequisites.':'Keep going — step '+(done+1)+' next.';
+  try{localStorage.setItem(KEY,JSON.stringify(boxes.map(b=>b.checked)))}catch{}
+ }
+ boxes.forEach((b,i)=>{b.checked=!!saved[i];b.addEventListener('change',renderTut)});
+ $id('tutReset').addEventListener('click',()=>{boxes.forEach(b=>b.checked=false);renderTut()});
+ renderTut();
+})();
 </script>
 </body>
 </html>
