@@ -6,7 +6,7 @@
 <title>AgentMix — Route. Hide. Prove.</title>
 <meta name="description" content="AgentMix routes AI agent HTTP API traffic through the Nym mixnet, rotates identity per call, fails closed, and proves it with a leak audit.">
 <meta name="theme-color" content="#11131f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2311131f'/%3E%3Cpath d='M12 44c12-24 28-24 40 0' fill='none' stroke='%23ff5c39' stroke-width='5' stroke-linecap='round' stroke-dasharray='1 9'/%3E%3Ccircle cx='12' cy='44' r='6' fill='%23f3ead8'/%3E%3Ccircle cx='32' cy='27' r='6' fill='%23d9a441'/%3E%3Ccircle cx='52' cy='44' r='6' fill='%23ff5c39'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect x='3' y='3' width='90' height='90' rx='22' fill='%23171a2b' stroke='%23d9a441' stroke-width='5'/%3E%3Cpath d='M24 66 A30 30 0 0 1 72 66' fill='none' stroke='%238b96c4' stroke-width='4' stroke-linecap='round' stroke-dasharray='1 8'/%3E%3Cpath d='M20 70 L48 26 L76 70' fill='none' stroke='%23ff5c39' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M33 55 H63' stroke='%23d9a441' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='70' r='8' fill='%23f3ead8'/%3E%3Ccircle cx='76' cy='70' r='8' fill='%23ff5c39'/%3E%3Crect x='37' y='14' width='22' height='16' rx='3' fill='%23f3ead8'/%3E%3Cpath d='M38 16 L48 25 L58 16' fill='none' stroke='%23ff5c39' stroke-width='3'/%3E%3C/svg%3E">
 <style>
 :root{
   --night:#11131f; --night2:#171a2b; --night3:#1e2238;
@@ -389,6 +389,45 @@ canvas#latChart{width:100%;height:auto;display:block;background:#0b0d17;border:1
 .legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:7px}
 @media(max-width:960px){.kpis{grid-template-columns:1fr 1fr}.dgrid{grid-template-columns:1fr}.feat-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.dash,.tut{padding-top:42px}.kpis{gap:10px}.kpi{padding:15px}.kpi strong{font-size:29px}.feat-grid{grid-template-columns:1fr}.step{grid-template-columns:1fr;gap:12px;padding:17px}.step .no{width:46px;height:46px;font-size:21px}.dpanel{padding:16px}.tl{grid-template-columns:82px 18px 1fr;gap:10px}.probe{grid-template-columns:26px 1fr}.probe .st{grid-column:2}table.dtab{font-size:13px}}
+
+/* ===== sheet pages: menu = separate sheet, sub-menu = sub-sheet (2027-01-02) ===== */
+html{scroll-behavior:auto}
+.page{display:none}
+.page.on{display:block;animation:pageIn .38s var(--ease)}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.story{display:none}.story.on{display:block}
+.page .chapter{opacity:1;transform:none;border-top:0;padding-top:10px}
+.nav a{padding:8px 2px;border-bottom:2px solid transparent}
+.nav a.on{color:var(--paper);border-bottom-color:var(--signal);font-weight:800}
+.mnav a.on{background:var(--signal);border-color:var(--signal);color:var(--night)}
+.logo-mark{width:42px;height:42px;flex:0 0 auto;filter:drop-shadow(0 6px 16px rgba(217,164,65,.35))}
+.brand-word{display:flex;flex-direction:column;line-height:1.05}
+.brand-word em{font-style:normal;color:var(--signal)}
+.brand-word small{margin-top:3px}
+.finale-logo{display:flex;align-items:center;gap:16px;margin-bottom:26px;font-size:30px;font-weight:900}
+.finale-logo .logo-mark{width:72px;height:72px}
+.finale-logo em{font-style:normal;color:var(--signal)}
+.finale-logo small{display:block;font:700 11px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--slate);margin-top:4px}
+.subnav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:22px 0 4px}
+.subnav-lab{font:800 10.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--brass);margin-right:2px}
+.subnav a{min-height:42px;display:inline-flex;align-items:center;padding:9px 15px;border:1px solid var(--slate-dim);border-radius:999px;color:var(--paper);font:800 13px var(--sans)}
+.subnav a:hover{text-decoration:none;border-color:var(--paper)}
+.subnav a.on{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+.subsheet{display:none}.subsheet.on{display:block;animation:pageIn .32s var(--ease)}
+.steps[data-sub="part-1"] .step:nth-child(n+5){display:none}
+.steps[data-sub="part-2"] .step:nth-child(-n+4){display:none}
+.sheet-dir{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px;padding-bottom:8px}
+.sheet-dir a{background:var(--night2);border:1px solid var(--slate-dim);border-radius:16px;padding:20px;color:var(--paper)}
+.sheet-dir a:hover{text-decoration:none;border-color:var(--brass);transform:translateY(-2px)}
+.sheet-dir b{display:block;font-size:18px;margin-bottom:6px}
+.sheet-dir span{color:#aeb6d8;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:44px 0 10px;padding-top:22px;border-top:1px dashed var(--slate-dim)}
+.pager a{min-height:48px;display:inline-flex;align-items:center;padding:11px 18px;border:1px solid var(--slate-dim);border-radius:999px;color:var(--paper);font-weight:850}
+.pager a:hover{text-decoration:none;border-color:var(--brass)}
+.pager .next{background:var(--signal);border-color:var(--signal);color:var(--night)}
+@media(max-width:960px){.sheet-dir{grid-template-columns:1fr 1fr}.nav{gap:15px;font-size:13px}}
+@media(max-width:640px){.sheet-dir{grid-template-columns:1fr}.logo-mark{width:36px;height:36px}.brand-word small{display:none}.subnav a{min-height:44px}.pager a{flex:1;justify-content:center}.finale-logo .logo-mark{width:56px;height:56px}.finale-logo{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.page.on,.subsheet.on{animation:none}}
 </style>
 </head>
 <body>
@@ -397,21 +436,38 @@ canvas#latChart{width:100%;height:auto;display:block;background:#0b0d17;border:1
 
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="#top" aria-label="AgentMix home">
-      <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 44c12-24 28-24 40 0" fill="none" stroke="#ff5c39" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 9"/><circle cx="12" cy="44" r="6" fill="#f3ead8"/><circle cx="32" cy="27" r="6" fill="#d9a441"/><circle cx="52" cy="44" r="6" fill="#ff5c39"/></svg>
-      AgentMix <small>night dispatch</small>
+    <a class="brand" href="#/home" aria-label="AgentMix home">
+      <svg class="logo-mark" viewBox="0 0 96 96" role="img" aria-label="AgentMix logo: sealed route through three mixnet layers">
+        <defs>
+          <linearGradient id="amGoldF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0c96a"/><stop offset=".55" stop-color="#d9a441"/><stop offset="1" stop-color="#a8742a"/></linearGradient>
+          <linearGradient id="amSignalF" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff5c39"/><stop offset="1" stop-color="#ff8a5c"/></linearGradient>
+          <radialGradient id="amNightF" cx=".38" cy=".3" r=".95"><stop offset="0" stop-color="#232842"/><stop offset=".62" stop-color="#171a2b"/><stop offset="1" stop-color="#0e101d"/></radialGradient>
+        </defs>
+        <rect x="3" y="3" width="90" height="90" rx="22" fill="url(#amNightF)" stroke="url(#amGoldF)" stroke-width="3"/>
+        <rect x="9.5" y="9.5" width="77" height="77" rx="17" fill="none" stroke="#d9a441" stroke-opacity=".45" stroke-width="1.6" stroke-dasharray="2.5 5" stroke-linecap="round"/>
+        <path d="M24 66 A30 30 0 0 1 72 66" fill="none" stroke="#8b96c4" stroke-opacity=".75" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="0.1 6.8"/>
+        <path d="M31 66 A21 21 0 0 1 65 66" fill="none" stroke="#8b96c4" stroke-opacity=".95" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="0.1 6.2"/>
+        <path d="M20 70 L48 26 L76 70" fill="none" stroke="url(#amSignalF)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M34 58 H62" fill="none" stroke="#e9bc55" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="20" cy="70" r="7" fill="#f3ead8" stroke="#191b28" stroke-width="2.5"/>
+        <circle cx="76" cy="70" r="7" fill="#ff5c39" stroke="#191b28" stroke-width="2.5"/>
+        <g transform="translate(48 24)"><rect x="-11" y="-8" width="22" height="16" rx="3" fill="#f3ead8" stroke="#191b28" stroke-width="2.2"/><path d="M-10 -6 L0 3 L10 -6" fill="none" stroke="#ff5c39" stroke-width="2.4" stroke-linejoin="round"/></g>
+        <circle cx="82" cy="16" r="3.2" fill="#f0c96a"/>
+      </svg>
+      <span class="brand-word"><span class="brand-name">Agent<em>Mix</em></span><small>night dispatch · sealed route</small></span>
     </a>
     <nav class="nav" aria-label="Primary">
-      <a href="#dashboard">Dashboard</a><a href="#tutorial">Tutorial</a><a href="#builder">Builder</a><a href="#route">Route</a><a href="#prove">Prove</a><a href="#limits">Limits</a><a href="#faq">FAQ</a>
+      <a href="#/home" data-nav="home">Home</a><a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/tutorial" data-nav="tutorial">Tutorial</a><a href="#/builder" data-nav="builder">Builder</a><a href="#/route" data-nav="route">Route</a><a href="#/prove" data-nav="prove">Prove</a><a href="#/limits" data-nav="limits">Limits</a><a href="#/faq" data-nav="faq">FAQ</a>
     </nav>
     <a class="btn ghost small" href="https://github.com/agungvg/agentmix">GitHub</a>
   </div>
 </header>
 <nav class="mnav" aria-label="Sections">
-  <a href="#dashboard">Dashboard</a><a href="#tutorial">Tutorial</a><a href="#builder">Builder</a><a href="#route">Route</a><a href="#prove">Prove</a><a href="#limits">Limits</a><a href="#faq">FAQ</a>
+  <a href="#/home" data-nav="home">Home</a><a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/tutorial" data-nav="tutorial">Tutorial</a><a href="#/builder" data-nav="builder">Builder</a><a href="#/route" data-nav="route">Route</a><a href="#/prove" data-nav="prove">Prove</a><a href="#/limits" data-nav="limits">Limits</a><a href="#/faq" data-nav="faq">FAQ</a>
 </nav>
 
 <main id="top">
+  <div class="page" data-page="home">
   <!-- ================= HERO ================= -->
   <div class="hero" id="hero">
     <div class="moon" data-depth="14" aria-hidden="true"></div>
@@ -426,7 +482,7 @@ canvas#latChart{width:100%;height:auto;display:block;background:#0b0d17;border:1
         <p class="lede">Your agent's API calls ride the <b>Nym mixnet</b> under a fresh identity, every call. Tunnel down? <b>Nothing leaves.</b> No clearnet fallback, ever — and a leak audit stamps the receipt.</p>
         <div class="hero-actions">
           <button class="btn" id="routeBtn" type="button">▶ Route the packet</button>
-          <a class="btn ghost" href="#route">Run it locally</a>
+          <a class="btn ghost" href="#/route">Run it locally</a>
         </div>
         <div class="micro">Interactive example · recorded evidence · real routing runs locally via CLI/SOCKS5 — this browser cannot route through the mixnet</div>
       </div>
@@ -478,14 +534,23 @@ canvas#latChart{width:100%;height:auto;display:block;background:#0b0d17;border:1
     </div>
   </div>
 
-
+  <nav class="wrap sheet-dir" aria-label="All sheets">
+    <a href="#/dashboard"><b>01 · Dashboard</b><span>Live browser audit, exposure score, recorded replay</span></a>
+    <a href="#/tutorial"><b>02 · Tutorial</b><span>Eight steps to a stamped receipt</span></a>
+    <a href="#/builder"><b>03 · Builder</b><span>Copy-ready local commands</span></a>
+    <a href="#/prove"><b>04 · Prove</b><span>Recorded evidence, probe by probe</span></a>
+  </nav>
+  </div><!-- /page home -->
 
   <!-- ================= DASHBOARD ================= -->
-  <section class="wrap dash" id="dashboard">
+  <section class="wrap dash page" data-page="dashboard" id="dashboard">
     <div class="eyebrow">Dashboard · live browser checks + recorded mixnet evidence</div>
     <h2>See it work.<br><span style="color:var(--signal)">Then prove it.</span></h2>
+
+    <nav class="subnav" aria-label="dashboard sub-sheets"><span class="subnav-lab">Sheet</span><a href="#/dashboard/overview" data-sub="overview">Overview · live audit</a><a href="#/dashboard/latency" data-sub="latency">Latency &amp; timeline</a><a href="#/dashboard/features" data-sub="features">Features &amp; presets</a></nav>
     <p class="intro">Two honest layers. <b>Live</b> checks run in your browser right now — your public IP, WebRTC candidates, connection, DNS-over-HTTPS and latency. <b>Recorded</b> is the real mixnet audit from 2026-11-30, replayed probe by probe. A browser tab cannot route through Nym; the CLI on your machine does that.</p>
 
+    <div class="subsheet on" data-subsheet="overview">
     <div class="kpis">
       <div class="kpi"><span>Recorded verdict</span><strong>leaked: <em>0</em></strong><small>5 gating probes pass · 1 N/A · inconclusive 0</small></div>
       <div class="kpi"><span>Exit identities</span><strong>2 exits</strong><small>15.204.253.244 · 40.160.137.75</small></div>
@@ -525,6 +590,8 @@ canvas#latChart{width:100%;height:auto;display:block;background:#0b0d17;border:1
       </div>
     </div>
 
+    </div><!-- /subsheet overview -->
+    <div class="subsheet" data-subsheet="latency">
     <div class="dgrid" style="margin-top:18px">
       <div class="dpanel">
         <h3>Latency, honestly</h3>
@@ -544,6 +611,8 @@ canvas#latChart{width:100%;height:auto;display:block;background:#0b0d17;border:1
       </div>
     </div>
 
+    </div><!-- /subsheet latency -->
+    <div class="subsheet" data-subsheet="features">
     <div class="feat-grid" aria-label="All AgentMix features">
       <div class="feat"><h4>fetch</h4><p>One URL through the mixnet. Exit IP printed beside direct IP, so output checks itself.</p><code>mixagent fetch https://checkip.amazonaws.com</code></div>
       <div class="feat"><h4>check</h4><p>Prove routing: three direct samples versus the exit identity you actually used.</p><code>mixagent check</code></div>
@@ -563,15 +632,18 @@ canvas#latChart{width:100%;height:auto;display:block;background:#0b0d17;border:1
         <tr><td><b>openrouter</b></td><td>openrouter.ai/api/v1</td><td>meta-llama/llama-3.3-70b-instruct:free</td><td><code>OPENROUTER_API_KEY</code></td><td>120 s</td></tr>
       </tbody></table>
     </div>
+    </div><!-- /subsheet features -->
   </section>
 
   <!-- ================= TUTORIAL ================= -->
-  <section class="wrap tut" id="tutorial">
+  <section class="wrap tut page" data-page="tutorial" id="tutorial">
     <div class="eyebrow">Tutorial · from zero to a stamped receipt</div>
     <h2>Eight steps.<br><span style="color:var(--signal)">No shortcuts.</span></h2>
     <p class="intro">Follow in order, tick each step. Progress saves in this browser. You need Node 20+, the official <code>nym-socks5-client</code> binary, and your own provider key. AgentMix holds no keys and runs no server.</p>
+
+    <nav class="subnav" aria-label="tutorial sub-sheets"><span class="subnav-lab">Sheet</span><a href="#/tutorial/part-1" data-sub="part-1">Steps 1–4 · install &amp; call</a><a href="#/tutorial/part-2" data-sub="part-2">Steps 5–8 · rotate &amp; audit</a></nav>
     <div class="tut-progress"><strong id="tutCount">0 / 8</strong><div class="progress"><i id="tutBar"></i></div><span id="tutWord">Start with prerequisites.</span><button class="chip" id="tutReset" type="button">Reset progress</button></div>
-    <div class="steps" id="tutSteps">
+    <div class="steps" id="tutSteps" data-sub="part-1">
       <article class="step"><div class="no">1</div><div><h3>Prerequisites</h3><p>Node 20 or newer, git, and the official Nym SOCKS5 client (v1.1.90+) on your PATH — or point <code>MIXAGENT_NYM_BIN</code> at it. No account, no wallet, no hosted proxy.</p><pre>node --version
 nym-socks5-client --version</pre><label class="chk"><input type="checkbox" data-step="0"> Both print a version</label></div></article>
       <article class="step"><div class="no">2</div><div><h3>Install from source</h3><p>Clone, install locked dependencies, build, link the <code>mixagent</code> command. Prefer not to link? Run <code>node dist/cli.js</code> instead, same verbs.</p><pre>git clone https://github.com/agungvg/agentmix.git
@@ -598,10 +670,12 @@ mixagent llm --preset groq --rotate per-task \
     </div>
   </section>
 
-  <section class="wrap utility" id="builder">
+  <section class="wrap utility page" data-page="builder" id="builder">
     <div class="eyebrow">Use it, don't just watch it</div>
     <h2>Build your<br>local command.</h2>
     <p class="intro">Choose a provider, model, proxy port and rotation mode. This page generates copy-ready commands for your own machine. <b>Real routing runs locally via the AgentMix CLI and SOCKS5; a browser tab cannot route traffic through the Nym mixnet.</b></p>
+
+    <nav class="subnav" aria-label="builder sub-sheets"><span class="subnav-lab">Sheet</span><a href="#/builder/run" data-sub="run">Run command</a><a href="#/builder/install" data-sub="install">Install command</a><a href="#/builder/audit" data-sub="audit">Audit command</a></nav>
     <div class="builder">
       <form class="panel" id="builderForm">
         <h3>Configuration</h3>
@@ -629,11 +703,12 @@ mixagent llm --preset groq --rotate per-task \
   </section>
 
   <!-- ================= STORY ================= -->
-  <div class="wrap story">
+  <div class="wrap story" id="storyWrap">
     <div class="story-grid">
       <div>
-        <section class="chapter" id="route" data-state="0">
+        <section class="chapter page" data-page="route" id="route" data-state="0">
           <div class="ch-num">01 / ROUTE</div>
+          <nav class="subnav" aria-label="Story sub-sheets"><span class="subnav-lab">Sheet</span><a href="#/route" data-sib="route">01 Route</a><a href="#/prove" data-sib="prove">02 Prove</a><a href="#/limits" data-sib="limits">03 Limits</a></nav>
           <h2 class="sec">Four verbs.<br><span class="thin">No fallback.</span></h2>
           <p>Install from source, point AgentMix at the official <code>nym-socks5-client</code>, keep provider keys in your own environment. Every run prints the exit IP it used — <b>the output checks itself.</b></p>
           <div class="terminal">
@@ -651,8 +726,9 @@ mixagent llm --preset groq --rotate per-task \
           </div>
         </section>
 
-        <section class="chapter" id="prove" data-state="1">
+        <section class="chapter page" data-page="prove" id="prove" data-state="1">
           <div class="ch-num">02 / PROVE</div>
+          <nav class="subnav" aria-label="Story sub-sheets"><span class="subnav-lab">Sheet</span><a href="#/route" data-sib="route">01 Route</a><a href="#/prove" data-sib="prove">02 Prove</a><a href="#/limits" data-sib="limits">03 Limits</a></nav>
           <h2 class="sec">A pass is<br><span class="thin">earned.</span></h2>
           <p><code>mixagent audit</code> writes JSON and Markdown. <b>leaked: 0</b> prints only when every gating probe ran and passed. A probe that cannot run is inconclusive — and fails the audit.</p>
           <div class="verdict"><strong>Recorded verdict: leaked: 0</strong><span>2026-11-30 · gateway gw-us-01.nym.aethergate.org<br>provider nym-exit.us-node2.oceanus.li · exit 15.204.253.244</span></div>
@@ -671,8 +747,9 @@ mixagent llm --preset groq --rotate per-task \
           <p style="margin-top:16px">Privacy costs about 1.8 seconds here — ten runs each, 2026-11-30. Tunnel stalls are real, so AgentMix retries once on a fresh identity, then fails closed.</p>
         </section>
 
-        <section class="chapter" id="limits" data-state="2">
+        <section class="chapter page" data-page="limits" id="limits" data-state="2">
           <div class="ch-num">03 / LIMITS</div>
+          <nav class="subnav" aria-label="Story sub-sheets"><span class="subnav-lab">Sheet</span><a href="#/route" data-sib="route">01 Route</a><a href="#/prove" data-sib="prove">02 Prove</a><a href="#/limits" data-sib="limits">03 Limits</a></nav>
           <h2 class="sec">Honest<br><span class="thin">edges.</span></h2>
           <p>No hosted server sits between agent and provider. AgentMix drives the official Nym SOCKS5 client on loopback and speaks SOCKS5 itself, hostnames resolved remotely by the exit. <b>What it does not claim:</b></p>
           <div class="rows">
@@ -721,7 +798,7 @@ mixagent llm --preset groq --rotate per-task \
   </div>
 
 
-  <section class="wrap faq" id="faq">
+  <section class="wrap faq page" data-page="faq" id="faq">
     <div class="eyebrow">Questions before you route</div>
     <h2 class="sec">FAQ / <span class="thin">limits.</span></h2>
     <details open><summary>Does this web page route my traffic through Nym?</summary><p>No. A browser tab cannot run the local SOCKS5 tunnel for your agent. This page builds commands and explores recorded evidence. Real routing happens on your machine through the AgentMix CLI and the official nym-socks5-client.</p></details>
@@ -734,7 +811,24 @@ mixagent llm --preset groq --rotate per-task \
   </section>
 
   <!-- ================= FINALE ================= -->
-  <div class="wrap finale">
+  <div class="wrap finale page" data-page="home">
+    <div class="finale-logo"><svg class="logo-mark" viewBox="0 0 96 96" role="img" aria-label="AgentMix logo: sealed route through three mixnet layers">
+        <defs>
+          <linearGradient id="amGoldF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0c96a"/><stop offset=".55" stop-color="#d9a441"/><stop offset="1" stop-color="#a8742a"/></linearGradient>
+          <linearGradient id="amSignalF" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff5c39"/><stop offset="1" stop-color="#ff8a5c"/></linearGradient>
+          <radialGradient id="amNightF" cx=".38" cy=".3" r=".95"><stop offset="0" stop-color="#232842"/><stop offset=".62" stop-color="#171a2b"/><stop offset="1" stop-color="#0e101d"/></radialGradient>
+        </defs>
+        <rect x="3" y="3" width="90" height="90" rx="22" fill="url(#amNightF)" stroke="url(#amGoldF)" stroke-width="3"/>
+        <rect x="9.5" y="9.5" width="77" height="77" rx="17" fill="none" stroke="#d9a441" stroke-opacity=".45" stroke-width="1.6" stroke-dasharray="2.5 5" stroke-linecap="round"/>
+        <path d="M24 66 A30 30 0 0 1 72 66" fill="none" stroke="#8b96c4" stroke-opacity=".75" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="0.1 6.8"/>
+        <path d="M31 66 A21 21 0 0 1 65 66" fill="none" stroke="#8b96c4" stroke-opacity=".95" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="0.1 6.2"/>
+        <path d="M20 70 L48 26 L76 70" fill="none" stroke="url(#amSignalF)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M34 58 H62" fill="none" stroke="#e9bc55" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="20" cy="70" r="7" fill="#f3ead8" stroke="#191b28" stroke-width="2.5"/>
+        <circle cx="76" cy="70" r="7" fill="#ff5c39" stroke="#191b28" stroke-width="2.5"/>
+        <g transform="translate(48 24)"><rect x="-11" y="-8" width="22" height="16" rx="3" fill="#f3ead8" stroke="#191b28" stroke-width="2.2"/><path d="M-10 -6 L0 3 L10 -6" fill="none" stroke="#ff5c39" stroke-width="2.4" stroke-linejoin="round"/></g>
+        <circle cx="82" cy="16" r="3.2" fill="#f0c96a"/>
+      </svg><span>Agent<em>Mix</em><small>route · hide · prove</small></span></div>
     <p class="big-cta">Send it<br>through the <em>dark.</em></p>
     <p style="color:#c6cadd;font-size:17px;max-width:600px">Clone it, run the audit on your own host, and read the receipt your machine prints. That is the whole pitch.</p>
     <div class="links">
@@ -830,11 +924,12 @@ function route(fast){
   stamp.classList.remove("slam");
   if (reduced || fast){ place(1); finishRoute(); return; }
   const dur = 2400, t0 = performance.now();
+  const guard = setTimeout(() => { if (routing){ place(1); finishRoute(); } }, dur + 700);
   (function frame(now){
     const k = Math.min(1, (now - t0) / dur);
     const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     place(e);
-    if (k < 1) requestAnimationFrame(frame); else finishRoute();
+    if (k < 1) requestAnimationFrame(frame); else { clearTimeout(guard); finishRoute(); }
   })(t0);
 }
 place(0);
@@ -1189,6 +1284,71 @@ if(matchMedia('(max-width:640px)').matches){
  boxes.forEach((b,i)=>{b.checked=!!saved[i];b.addEventListener('change',renderTut)});
  $id('tutReset').addEventListener('click',()=>{boxes.forEach(b=>b.checked=false);renderTut()});
  renderTut();
+})();
+
+/* ---------- sheet router: menu click = new sheet, sub click = sub-sheet ---------- */
+(function(){
+  const ORDER=['home','dashboard','tutorial','builder','route','prove','limits','faq'];
+  const LABEL={home:'Home',dashboard:'Dashboard',tutorial:'Tutorial',builder:'Builder',route:'Route',prove:'Prove',limits:'Limits',faq:'FAQ'};
+  const DEFAULT_SUB={dashboard:'overview',tutorial:'part-1',builder:'run'};
+  const story=document.getElementById('storyWrap');
+  /* prev / next pager on every sheet */
+  ORDER.forEach((pg,i)=>{
+    const host=document.querySelector(`[data-page="${pg}"]`);
+    if(!host) return;
+    const nav=document.createElement('nav'); nav.className='pager'; nav.setAttribute('aria-label','Sheet pager');
+    const prev=ORDER[i-1], next=ORDER[i+1];
+    nav.innerHTML=(prev?`<a href="#/${prev}">← ${LABEL[prev]}</a>`:'<span></span>')+(next?`<a class="next" href="#/${next}">${LABEL[next]} →</a>`:'<span></span>');
+    host.appendChild(nav);
+  });
+  function parse(){
+    const h=location.hash.replace(/^#\/?/,'');
+    const [pg,sub]=h.split('/');
+    if(ORDER.includes(pg)) return {page:pg,sub:sub||DEFAULT_SUB[pg]||''};
+    return {page:'home',sub:''};
+  }
+  let first=true;
+  function show(){
+    const {page,sub}=parse();
+    document.querySelectorAll('.page').forEach(el=>el.classList.toggle('on',el.dataset.page===page));
+    if(story) story.classList.toggle('on',['route','prove','limits'].includes(page));
+    document.querySelectorAll('[data-nav]').forEach(a=>{
+      const on=a.dataset.nav===page;
+      a.classList.toggle('on',on);
+      if(on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('[data-sib]').forEach(a=>a.classList.toggle('on',a.dataset.sib===page));
+    /* dashboard sub-sheets */
+    if(page==='dashboard'){
+      const valid=['overview','latency','features'].includes(sub)?sub:'overview';
+      document.querySelectorAll('#dashboard .subsheet').forEach(el=>el.classList.toggle('on',el.dataset.subsheet===valid));
+      document.querySelectorAll('#dashboard .subnav a').forEach(a=>a.classList.toggle('on',a.dataset.sub===valid));
+    }
+    /* tutorial sub-sheets */
+    if(page==='tutorial'){
+      const valid=['part-1','part-2'].includes(sub)?sub:'part-1';
+      document.getElementById('tutSteps').dataset.sub=valid;
+      document.querySelectorAll('#tutorial .subnav a').forEach(a=>a.classList.toggle('on',a.dataset.sub===valid));
+    }
+    /* builder sub-sheet = command mode tool */
+    if(page==='builder'){
+      const valid=['run','install','audit'].includes(sub)?sub:'run';
+      document.querySelectorAll('#builder .subnav a').forEach(a=>a.classList.toggle('on',a.dataset.sub===valid));
+      const chip=document.querySelector(`.cmd-tab[data-cmd="${valid}"]`);
+      if(chip && chip.getAttribute('aria-pressed')!=='true') chip.click();
+    }
+    /* story ticket layer follows sheet */
+    const layer={route:0,prove:1,limits:2}[page];
+    if(layer!==undefined) document.querySelectorAll('.tlayer').forEach((l,i)=>l.classList.toggle('on',i===layer));
+    document.title=(page==='home'?'AgentMix — Route. Hide. Prove.':LABEL[page]+' · AgentMix');
+    if(!first){ window.scrollTo({top:0,behavior:'instant'});
+      const head=document.querySelector(`[data-page="${page}"] h1,[data-page="${page}"] h2`);
+      if(head){head.setAttribute('tabindex','-1');head.focus({preventScroll:true});}
+    }
+    first=false;
+  }
+  addEventListener('hashchange',show);
+  show();
 })();
 </script>
 </body>
