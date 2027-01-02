@@ -15,7 +15,7 @@ npm ci --no-audit --no-fund >/dev/null 2>&1 || { echo "npm ci FAILED"; exit 1; }
 npm run build >/dev/null 2>&1 || { echo "build FAILED"; exit 1; }
 
 echo "== 1. check (direct vs exit IP) =="
-node dist/cli.js check --json | tee examples/live-m1-check.txt || FAIL=$((FAIL+1))
+node dist/cli.js check --direct-probe --json | tee examples/live-m1-check.txt || FAIL=$((FAIL+1))
 
 echo "== 2. fetch checkip via mixnet =="
 node dist/cli.js fetch https://checkip.amazonaws.com --json | tee examples/live-m1-fetch.txt || FAIL=$((FAIL+1))
@@ -42,7 +42,7 @@ echo "== done, failed steps: $FAIL =="
 # Kill leftovers, re-check, and FAIL the run if any client survives.
 if pgrep -af nym-socks5-client >/dev/null; then
   echo "leftover nym-socks5-client found — killing"
-  pkill -f nym-socks5-client || true
+  pkill -x nym-socks5-client || true
   sleep 2
   if pgrep -af nym-socks5-client >/dev/null; then
     echo "FAIL: nym-socks5-client still running after kill"

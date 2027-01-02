@@ -1240,6 +1240,10 @@ function builderCommand(){
    $('builderNote').textContent=`Uses the built-in ${provider} preset at ${base}. Your key stays in ${preset.env}; AgentMix does not store it.`;
    return `export ${preset.env}=...\n\nmixagent llm --preset ${provider} \\\n  --model ${shellQuote(model)} \\\n  --prompt ${shellQuote(prompt)} \\\n  --rotate ${rotate}${portFlag} --json`;
  }
+ if(!/^https:\/\//i.test(base) && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/i.test(base)){
+   $('builderNote').textContent='Blocked: custom base URL must be https (Bearer key over plain http would leak to the endpoint/exit).';
+   return '# BLOCKED: use an https:// base URL — refusing to generate a Bearer-key command over plain http.';
+ }
  $('builderNote').textContent='Custom base URL: AgentMix presets do not accept --base-url, so this generates a fail-closed routed curl request instead of pretending otherwise.';
  const payload=JSON.stringify({model,messages:[{role:'user',content:prompt}]});
  return `export ${preset.env}=...\n\nmixagent run --rotate ${rotate}${portFlag} -- curl -sS ${shellQuote(base+'/chat/completions')} \\\n  -H "Authorization: Bearer $${preset.env}" \\\n  -H 'Content-Type: application/json' \\\n  -d ${shellQuote(payload)}`;
@@ -1332,7 +1336,8 @@ if(matchMedia('(max-width:640px)').matches){
   $id('liveProbes').innerHTML=liveDefs.map(d=>{
    const r=state[d.id]||{st:'WAITING',cls:'',detail:d.desc};
    const ic=r.cls==='done'?'✓':r.cls==='warn'?'!':r.cls==='fail'?'×':r.cls==='run'?'…':'·';
-   return `<div class="probe ${r.cls}"><span class="ic">${ic}</span><div><b>${d.name}</b><p>${r.detail}</p></div><span class="st">${r.st}</span></div>`;
+   const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+   return `<div class="probe ${r.cls}"><span class="ic">${ic}</span><div><b>${esc(d.name)}</b><p>${esc(r.detail)}</p></div><span class="st">${esc(r.st)}</span></div>`;
   }).join('');
  }
  renderLive();

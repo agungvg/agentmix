@@ -40,27 +40,32 @@ Node ≥ 20.
 # One fetch through the mixnet (exit IP printed vs direct IP)
 mixagent fetch https://checkip.amazonaws.com
 
-# Prove routing: direct IP (3 samples) vs exit IP
-mixagent check
+# Prove routing: direct IP (3 samples) vs exit IP.
+# --direct-probe is explicit opt-in: sampling reveals your direct IP
+# to the echo endpoint. Without it only the exit IP is shown.
+mixagent check --direct-probe
 
 # One real LLM call through the mixnet (key from your env, never stored)
 export GROQ_API_KEY=...
 mixagent llm --preset groq --prompt "Reply with exactly the word PONG."
 
 # Prove no leak: sealed-namespace leak audit (JSON + Markdown)
-mixagent audit --out examples/audit --llm-preset gemini
+mixagent audit --direct-probe --out examples/audit --llm-preset gemini
 
-# Run any command with its traffic routed (tools must honour ALL_PROXY, e.g. curl)
+# Run any command with its traffic routed (tools must honour ALL_PROXY, e.g. curl).
+# Secret-looking env vars are stripped from the child; --pass-env NAME opts one in.
 mixagent run -- curl -s https://checkip.amazonaws.com
 
 # Local LLM gateway for agents that ignore proxy env vars: point the
 # agent's provider base_url at AgentMix, every request exits via Nym.
-# The upstream key is injected from env; the agent holds a dummy local key.
+# The upstream key is injected from env. The gateway requires a local
+# token (MIXAGENT_GATEWAY_TOKEN or generated+printed in the ready line);
+# the agent presents it as its api-key. No token = 401.
 export NVIDIA_API_KEY=...
 mixagent serve --upstream https://integrate.api.nvidia.com \
   --listen-port 8791 --upstream-key-env NVIDIA_API_KEY
 # then e.g. Hermes: --provider custom --base-url http://127.0.0.1:8791/v1 \
-#   --api-key agentmix-local -m nvidia/nemotron-3-ultra-550b-a55b
+#   --api-key $MIXAGENT_GATEWAY_TOKEN -m nvidia/nemotron-3-ultra-550b-a55b
 # GET /healthz and /exit-ip on the gateway prove liveness + exit IP.
 
 # Version

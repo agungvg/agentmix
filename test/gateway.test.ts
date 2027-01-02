@@ -13,6 +13,7 @@ async function withServer(
     socksPort: 1080,
     fetchFn,
     upstreamApiKey,
+    localToken: 'test-local-token',
     log: () => {},
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -61,7 +62,7 @@ describe('gateway (local LLM gateway through the mixnet)', () => {
       async (base) => {
         const res = await fetch(`${base}/v1/chat/completions`, {
           method: 'POST',
-          headers: { 'content-type': 'application/json', authorization: 'Bearer dummy-local' },
+          headers: { 'content-type': 'application/json', authorization: 'Bearer test-local-token' },
           body: '{"model":"m","messages":[]}',
         });
         expect(res.status).toBe(200);
@@ -86,7 +87,7 @@ describe('gateway (local LLM gateway through the mixnet)', () => {
         throw new Error('connect ECONNREFUSED 127.0.0.1:1080');
       },
       async (base) => {
-        const res = await fetch(`${base}/v1/models`);
+        const res = await fetch(`${base}/v1/models`, { headers: { authorization: 'Bearer test-local-token' } });
         expect(res.status).toBe(502);
         expect((await res.json()).error.message).toContain('ECONNREFUSED');
       },
@@ -99,8 +100,32 @@ describe('gateway (local LLM gateway through the mixnet)', () => {
         upstream: 'http://example.com',
         socksHost: '127.0.0.1',
         socksPort: 1080,
+        localToken: 'test-local-token',
         log: () => {},
       }),
     ).toThrow(/must be https/);
+  });
+});
+
+describe('gateway auth + target (Sun audit High x2)', () => {
+  it('401 without local token, upstream never called', async () => {
+    let called=false;
+    await withServer(async()=>{called=true; throw new Error('no');}, async(base)=>{
+      const res=await fetch(`${base}/v1/chat/completions`,{method:'POST',body:'{}'});
+      expect(res.status).toBe(401); expect(called).toBe(false);
+      const res2=await fetch(`${base}/exit-ip`);
+      expect(res2.status).toBe(401);
+    });
+  });
+  it('@evil first segment rejected, Authorization never forwarded', async () => {
+    let called=false;
+    await withServer(async()=>{called=true; throw new Error('no');}, async(base)=>{
+      const res=await fetch(`${base}/@evil.example/v1/chat/completions`,{method:'POST',headers:{authorization:'Bearer test-local-token'},body:'{}'});
+      expect(res.status).toBe(400); expect(called).toBe(false);
+    }, 'real-upstream-key');
+  });
+  it('refuses to construct without localToken / with userinfo upstream', () => {
+    expect(()=>createGatewayServer({upstream:'https://integrate.api.nvidia.com',socksHost:'127.0.0.1',socksPort:1080,localToken:'',log:()=>{}})).toThrow(/localToken/);
+    expect(()=>createGatewayServer({upstream:'https://integrate.api.nvidia.com@evil.example',socksHost:'127.0.0.1',socksPort:1080,localToken:'test-local-token',log:()=>{}})).toThrow(/userinfo/);
   });
 });

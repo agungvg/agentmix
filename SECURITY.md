@@ -14,8 +14,24 @@ hold provider keys, wallets, or user traffic.
   `nym-socks5-client` they started themselves.
 - **Keys stay in env.** Provider keys are read from the caller's environment,
   sent only to that provider over the tunnel, and redacted from errors.
-- **Bounded responses.** HTTP responses are capped (default 10 MiB) so a
-  hostile or broken endpoint cannot exhaust memory by streaming forever.
+- **Bounded responses.** HTTP responses are capped (default 10 MiB) and
+  SOCKS5 handshake buffering is capped (64 KiB), so a hostile or broken
+  endpoint cannot exhaust memory by streaming forever.
+- **No secret env inheritance.** `mixagent run` strips secret-looking env
+  vars (API keys, tokens, passwords) from the child; `--pass-env NAME`
+  opts one back in explicitly. Parent proxy vars never shadow the tunnel.
+- **Binary pin (opt-in).** Set `MIXAGENT_NYM_BIN_SHA256` and the
+  `nym-socks5-client` binary must match that sha256 or AgentMix refuses
+  to run it. Unset means unpinned, never claimed as verified.
+- **Direct probes are opt-in.** Direct-IP sampling and nym-api feed
+  lookups reveal the direct IP to those endpoints, so they need
+  `--direct-probe`. Without it, check shows only the exit IP and the
+  audit's ip-leak probe is honestly inconclusive.
+- **Gateway is loopback-only, authenticated, and target-locked.**
+  `mixagent serve` listens on 127.0.0.1 only, requires a local token
+  (401 without it), checks Host, rejects traversal/absolute-form/`@evil`
+  paths, and asserts the forwarded target origin equals the configured
+  upstream origin before injecting the upstream key.
 
 ## Honest limits
 

@@ -2,6 +2,24 @@
 
 ## Unreleased — deliverables-review hardening (local, not published)
 
+- Sun Nym audit round 2: gateway now requires a local token (401
+  unauthenticated), Host check, `@evil`/userinfo target rejection with
+  origin assertion before Authorization injection; identity config
+  exact-token match + symlink refusal; SOCKS race recheck after probe;
+  TLS handshake timeout; web builder blocks Bearer over plain http;
+  live-check detail escaped. BNB overlap ported: reuse-listener probe,
+  env strip, direct-probe gate, health ahead-of-median rejection.
+
+- Sun audit 7 findings fixed locally (2027-01-02, not pushed): unknown
+  SOCKS-port listener never trusted (reuse needs explicit flag + SOCKS5
+  greeting probe; spawn-time anti-race + child-exit check); `run` strips
+  secret-looking env vars from the child (`--pass-env` opts in);
+  optional `MIXAGENT_NYM_BIN_SHA256` binary pin; direct-IP/feed probes
+  are opt-in via `--direct-probe`; gateway rejects traversal paths and
+  listens loopback-only; SOCKS handshake buffering capped at 64 KiB;
+  package-lock synced to 0.2.0. Regression tests in
+  `test/security-fixes.test.ts`.
+
 - `mixagent serve` — local OpenAI-compatible LLM gateway on loopback.
   Agents that ignore proxy env vars (Hermes proven 2027-01-02: a dead
   `ALL_PROXY`/`HTTPS_PROXY` still answered direct, and its fallback

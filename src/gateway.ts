@@ -9,6 +9,7 @@
 // ever holds a dummy local key. Keys are never logged.
 
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import { timingSafeEqual } from 'node:crypto';
 import { socksFetch, type SocksResponse } from './socks.js';
 
 export const EXIT_IP_URL = 'https://checkip.amazonaws.com';
@@ -42,6 +43,11 @@ export interface GatewayOptions {
   timeoutMs?: number;
   /** When set, Authorization: Bearer <value> replaces the incoming one. */
   upstreamApiKey?: string;
+  /** Local bearer token the agent must present. Required in practice:
+   *  createGatewayServer refuses to run without one (Sun audit High —
+   *  an unauthenticated loopback gateway lets any local process/browser
+   *  page spend the injected upstream key). */
+  localToken: string;
   /** Injectable for tests; defaults to the real SOCKS5 fetch. */
   fetchFn?: GatewayFetch;
   log?: (line: string) => void;
@@ -65,16 +71,59 @@ function readBody(req: IncomingMessage): Promise<Buffer> {
   });
 }
 
+/**
+ * Finding 5 (Sun audit): the local web/gateway surface must not be usable
+ * for path traversal or open-proxy tricks. Only origin-form paths are
+ * accepted: no absolute-form URLs, no protocol-relative //host, no
+ * backslashes, no encoded traversal (%2e, %2f, %5c) or .. segments.
+ */
+export function isSafeGatewayPath(path: string): boolean {
+  if (!path.startsWith('/') || path.startsWith('//')) return false;
+  if (path.includes('\\') || /[\r\n]/.test(path)) return false;
+  const lower = path.toLowerCase();
+  if (lower.includes('%2e') || lower.includes('%2f') || lower.includes('%5c')) return false;
+  const pathname = path.split('?')[0];
+  const segs = pathname.split('/');
+  // '@evil' as first segment is a userinfo/host-confusion trick in some
+  // URL parsers — never a legitimate LLM API path.
+  if (segs[1]?.startsWith('@')) return false;
+  return !segs.some((seg) => seg === '..' || seg === '.');
+}
+
+/** Listen on loopback only — never a non-localhost interface. */
+export function listenGateway(server: Server, port: number): Promise<void> {
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    return Promise.reject(new Error(`invalid gateway listen port: ${port}`));
+  }
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, '127.0.0.1', resolve);
+  });
+}
+
 function sendJson(res: ServerResponse, status: number, obj: unknown): void {
   const body = Buffer.from(JSON.stringify(obj));
   res.writeHead(status, { 'content-type': 'application/json', 'content-length': body.length });
   res.end(body);
 }
 
+function tokenOk(req: IncomingMessage, want: string): boolean {
+  const auth = req.headers['authorization'] ?? '';
+  const got = auth.startsWith('Bearer ') ? auth.slice(7) : (req.headers['x-api-key'] as string | undefined) ?? '';
+  const a = Buffer.from(got); const b = Buffer.from(want);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 export function createGatewayServer(opts: GatewayOptions): Server {
+  if (!opts.localToken || opts.localToken.length < 8) {
+    throw new Error('gateway requires a localToken (>=8 chars) — refusing an unauthenticated local gateway');
+  }
   const upstream = new URL(opts.upstream);
   if (upstream.protocol !== 'https:' && upstream.hostname !== '127.0.0.1' && upstream.hostname !== 'localhost') {
     throw new Error(`gateway upstream must be https (got ${opts.upstream})`);
+  }
+  if (upstream.username || upstream.password) {
+    throw new Error('gateway upstream must not contain userinfo (@host confusion)');
   }
   const fetchFn = opts.fetchFn ?? socksFetch;
   const log = opts.log ?? ((line: string) => process.stderr.write(line + '\n'));
@@ -83,8 +132,24 @@ export function createGatewayServer(opts: GatewayOptions): Server {
     const started = Date.now();
     const path = req.url ?? '/';
     try {
+      if (!isSafeGatewayPath(path)) {
+        sendJson(res, 400, { error: { message: 'agentmix gateway: unsafe path', type: 'gateway_error' } });
+        log(`${req.method} ${path} -> 400 unsafe-path`);
+        return;
+      }
+      const host = (req.headers['host'] ?? '').toLowerCase();
+      if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)) {
+        sendJson(res, 403, { error: { message: 'agentmix gateway: bad Host', type: 'gateway_error' } });
+        log(`${req.method} ${path} -> 403 bad-host`);
+        return;
+      }
       if (req.method === 'GET' && path === '/healthz') {
-        sendJson(res, 200, { ok: true, upstream: upstream.origin, via: 'nym-mixnet' });
+        sendJson(res, 200, { ok: true, via: 'nym-mixnet' });
+        return;
+      }
+      if (!tokenOk(req, opts.localToken)) {
+        sendJson(res, 401, { error: { message: 'agentmix gateway: local token required', type: 'gateway_error' } });
+        log(`${req.method} ${path} -> 401 no-local-token`);
         return;
       }
       if (req.method === 'GET' && path === '/exit-ip') {
@@ -102,7 +167,13 @@ export function createGatewayServer(opts: GatewayOptions): Server {
         headers[k] = Array.isArray(v) ? v.join(', ') : v;
       }
       if (opts.upstreamApiKey) headers['authorization'] = `Bearer ${opts.upstreamApiKey}`;
-      const target = upstream.origin + path;
+      const targetUrl = new URL(path, upstream.origin);
+      if (targetUrl.origin !== upstream.origin || targetUrl.username || targetUrl.password) {
+        sendJson(res, 400, { error: { message: 'agentmix gateway: target host mismatch', type: 'gateway_error' } });
+        log(`${req.method} ${path} -> 400 target-host-mismatch`);
+        return;
+      }
+      const target = targetUrl.toString();
       const upstreamRes = await fetchFn(target, opts.socksHost, opts.socksPort, {
         method: req.method ?? 'GET',
         headers,

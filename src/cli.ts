@@ -4,6 +4,7 @@
 
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import {
   DEFAULT_GATEWAY,
   DEFAULT_PROVIDER,
@@ -20,13 +21,14 @@ import {
   initIdentity,
   isPortOpen,
   newIdentityId,
+  probeSocks5,
   resolveBinary,
   startClient,
   stopClient,
   type RunningTunnel,
 } from './tunnel.js';
 import { chatCompletion } from './llm.js';
-import { createGatewayServer } from './gateway.js';
+import { createGatewayServer, listenGateway } from './gateway.js';
 import { VERSION } from './version.js';
 
 const DIRECT_IP_URL = 'https://checkip.amazonaws.com';
@@ -49,13 +51,22 @@ Tunnel options (all commands):
   --id <id>               client identity (default: fresh per task/call)
   --socks-port <n>        local SOCKS5 port (default 1080)
   --reuse-tunnel          reuse a listener you started yourself (default: refuse unknown listeners)
+  --direct-probe          allow direct (clearnet) probes: direct-IP samples and
+                          nym-api feed lookups reveal your direct IP to those
+                          endpoints. Off by default; check/audit need it to
+                          compare exit vs direct.
+  --pass-env <NAME>       run only: pass one named env var to the child
+                          (secret-looking vars are stripped by default)
   --timeout <ms>          per-request timeout (default 120000)
 
 Serve options:
   --upstream <url>        upstream API origin to forward through the mixnet
   --listen-port <n>       loopback port for the local gateway (default 8791)
   --upstream-key-env <E>  env var holding the upstream API key (injected by
-                          the gateway; the agent only needs a dummy local key)
+                          the gateway)
+  --local-token-env <E>   env var holding the local gateway token the agent
+                          must present as its api-key (default:
+                          MIXAGENT_GATEWAY_TOKEN, else generated + printed)
 
 Audit options:
   --out <prefix>          audit report prefix (default "audit" → audit.json + audit.md)
@@ -63,6 +74,7 @@ Audit options:
 
 Env:
   MIXAGENT_NYM_BIN   path to nym-socks5-client (default: on PATH)
+  MIXAGENT_NYM_BIN_SHA256  optional sha256 pin; binary must match or refuse
   GROQ_API_KEY / OPENROUTER_API_KEY / GEMINI_API_KEY   provider keys for 'llm' (never stored by mixagent)
 `;
 
@@ -84,9 +96,12 @@ interface CliOptions {
   out?: string;
   llmPreset?: string;
   reuseTunnel: boolean;
+  directProbe: boolean;
+  passEnv: string[];
   upstream?: string;
   listenPort: number;
   upstreamKeyEnv?: string;
+  localTokenEnv?: string;
 }
 
 function parseBoundedInt(raw: string, flag: string, min: number, max: number): number {
@@ -107,6 +122,8 @@ export function parseArgs(argv: string[]): CliOptions {
     socksPort: 1080,
     timeoutMs: 120_000,
     reuseTunnel: false,
+    directProbe: false,
+    passEnv: [],
     listenPort: 8791,
   };
   let i = 1;
@@ -146,15 +163,53 @@ export function parseArgs(argv: string[]): CliOptions {
     else if (a === '--prompt') o.prompt = flag('--prompt');
     else if (a === '--model') o.model = flag('--model');
     else if (a === '--reuse-tunnel') { o.reuseTunnel = true; i++; }
+    else if (a === '--direct-probe') { o.directProbe = true; i++; }
+    else if (a === '--pass-env') {
+      const name = flag('--pass-env')!;
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) throw new Error(`--pass-env needs an env var name, got ${name}`);
+      o.passEnv.push(name);
+    }
     else if (a === '--upstream') o.upstream = flag('--upstream');
     else if (a === '--listen-port') o.listenPort = parseBoundedInt(flag('--listen-port')!, '--listen-port', 1, 65535);
     else if (a === '--upstream-key-env') o.upstreamKeyEnv = flag('--upstream-key-env');
+    else if (a === '--local-token-env') o.localTokenEnv = flag('--local-token-env');
     else if (a === '--version' || a === '-V') { o.command = 'version'; i++; }
     else if (a === '--help' || a === '-h') { o.command = 'help'; i++; }
     else if (a.startsWith('--')) throw new Error(`unknown flag ${a}`);
     else { o.positional.push(a); i++; }
   }
   return o;
+}
+
+const SECRET_ENV_RE =
+  /(API[_-]?KEY|ACCESS[_-]?KEY|SECRET|TOKEN|PASSWORD|PASSWD|PRIVATE|CREDENTIAL|AUTH|SESSION|COOKIE|MNEMONIC|SEED)/i;
+
+/**
+ * Finding 2 (Sun audit): `run` handed the child the full parent env —
+ * provider API keys included — plus ALL_PROXY, so a wrapped tool could
+ * read keys it never needed and exfiltrate them through the tunnel.
+ * Secret-looking vars are stripped by default; --pass-env NAME opts one
+ * back in explicitly. Proxy vars from the parent are replaced, never
+ * inherited, so a stale clearnet proxy cannot shadow the tunnel.
+ */
+export function buildRunEnv(
+  parentEnv: NodeJS.ProcessEnv,
+  socksPort: number,
+  passEnv: string[] = [],
+): NodeJS.ProcessEnv {
+  const pass = new Set(passEnv);
+  const env: NodeJS.ProcessEnv = {};
+  for (const [k, v] of Object.entries(parentEnv)) {
+    if (v === undefined) continue;
+    if (/^(all_proxy|http_proxy|https_proxy|no_proxy)$/i.test(k)) continue;
+    if (SECRET_ENV_RE.test(k) && !pass.has(k)) continue;
+    env[k] = v;
+  }
+  env.ALL_PROXY = `socks5h://127.0.0.1:${socksPort}`;
+  env.all_proxy = `socks5h://127.0.0.1:${socksPort}`;
+  env.NO_PROXY = '127.0.0.1,localhost';
+  env.no_proxy = '127.0.0.1,localhost';
+  return env;
 }
 
 async function directIpSamples(n = 3): Promise<string[]> {
@@ -186,10 +241,22 @@ async function ensureTunnel(o: CliOptions, id: string): Promise<TunnelHandle> {
         `127.0.0.1:${o.socksPort} already has a listener — refusing to trust an unknown SOCKS5 service as the Nym mixnet. Stop it, choose --socks-port, or pass --reuse-tunnel if you started nym-socks5-client yourself.`,
       );
     }
+    if (!(await probeSocks5('127.0.0.1', o.socksPort))) {
+      throw new Error(
+        `127.0.0.1:${o.socksPort} listener does not speak SOCKS5 — refusing to reuse it even with --reuse-tunnel`,
+      );
+    }
     return { tunnel: { id: 'reused', port: o.socksPort, child: null }, owned: false };
   }
   let gatewayEd = o.gatewayEd;
   let provider = o.provider;
+  if ((o.providerHostname || o.gatewayHostname) && !o.directProbe) {
+    // Finding 4: the nym-api feed lookup is a direct clearnet fetch and
+    // reveals the direct IP. It must be an explicit operator opt-in.
+    throw new Error(
+      'hostname resolution fetches the nym-api feed directly (reveals your direct IP) — pass --direct-probe to allow it, or use --gateway/--provider values',
+    );
+  }
   if (o.providerHostname) {
     const nodes = await fetchDescribedNodes();
     const node = findNodeByHostname(nodes, o.providerHostname);
@@ -342,6 +409,7 @@ async function cmdAudit(o: CliOptions): Promise<number> {
     provider: o.providerHostname ?? (o.provider ? '(explicit --provider)' : DEFAULT_PROVIDER.hostname),
     socksPort: o.socksPort,
     timeoutMs: o.timeoutMs,
+    directProbe: o.directProbe,
     llm,
     withTunnel: <T>(fn: (port: number) => Promise<T>) => withTunnel(auditOpts, fn),
   });
@@ -366,13 +434,10 @@ async function cmdRun(o: CliOptions): Promise<number> {
   const id = o.rotate === 'off' ? (o.id ?? 'mixagent') : (o.id ?? newIdentityId());
   const { tunnel, owned } = await ensureTunnel(o, id);
   try {
-    const env = {
-      ...process.env,
-      // SOCKS5 proxy for tools that honour it (curl does). Deliberately NOT
-      // setting HTTP_PROXY: the tunnel is SOCKS5, not an HTTP proxy.
-      ALL_PROXY: `socks5h://127.0.0.1:${tunnel!.port}`,
-      all_proxy: `socks5h://127.0.0.1:${tunnel!.port}`,
-    };
+    // SOCKS5 proxy for tools that honour it (curl does). Deliberately NOT
+    // setting HTTP_PROXY: the tunnel is SOCKS5, not an HTTP proxy.
+    // Secret-looking env vars are stripped (finding 2); --pass-env opts in.
+    const env = buildRunEnv(process.env, tunnel!.port, o.passEnv);
     const code = await new Promise<number>((resolve, reject) => {
       const child = spawn(cmd[0], cmd.slice(1), { stdio: 'inherit', env });
       child.on('error', reject);
@@ -385,7 +450,9 @@ async function cmdRun(o: CliOptions): Promise<number> {
 }
 
 async function cmdCheck(o: CliOptions): Promise<number> {
-  const direct = await directIpSamples(3);
+  // Finding 4: direct-IP sampling is a clearnet probe that reveals the
+  // direct IP to the echo endpoint — opt-in only.
+  const direct = o.directProbe ? await directIpSamples(3) : [];
   const exit = await withTunnel(o, async (port) => {
     const res = await socksFetch(DIRECT_IP_URL, '127.0.0.1', port, { timeoutMs: o.timeoutMs });
     return { ip: res.body.toString('utf8').trim(), ttfbMs: res.ttfbMs, totalMs: res.totalMs, status: res.status };
@@ -401,9 +468,9 @@ async function cmdCheck(o: CliOptions): Promise<number> {
     totalMs: exit.totalMs,
     status: exit.status,
   };
-  if (o.json) console.log(JSON.stringify(report, null, 2));
+  if (o.json) console.log(JSON.stringify({ ...report, directProbe: o.directProbe }, null, 2));
   else {
-    console.log(`direct IP (3 samples): ${direct.join(', ') || '(unavailable)'}`);
+    console.log(`direct IP (3 samples): ${o.directProbe ? direct.join(', ') || '(unavailable)' : '(not sampled — pass --direct-probe to compare)'}`);
     console.log(`exit IP via mixnet:     ${exit.ip}  (HTTP ${exit.status}, TTFB ${exit.ttfbMs} ms)`);
     console.log(`exit != direct:         ${different ? 'YES — routed through the mixnet' : 'NO — NOT PROVEN'}`);
   }
@@ -416,6 +483,11 @@ async function cmdServe(o: CliOptions): Promise<number> {
   if (o.upstreamKeyEnv && !upstreamApiKey) {
     throw new Error(`no API key: set ${o.upstreamKeyEnv} in the environment`);
   }
+  const localToken = (o.localTokenEnv ? process.env[o.localTokenEnv] : process.env.MIXAGENT_GATEWAY_TOKEN)
+    ?? randomBytes(24).toString('hex');
+  if (o.localTokenEnv && !process.env[o.localTokenEnv]) {
+    throw new Error(`no local token: set ${o.localTokenEnv} in the environment`);
+  }
   return await withTunnel(o, async (port) => {
     const server = createGatewayServer({
       upstream: o.upstream!,
@@ -423,17 +495,16 @@ async function cmdServe(o: CliOptions): Promise<number> {
       socksPort: port,
       timeoutMs: o.timeoutMs,
       upstreamApiKey,
+      localToken,
     });
-    await new Promise<void>((resolve, reject) => {
-      server.once('error', reject);
-      server.listen(o.listenPort, '127.0.0.1', resolve);
-    });
+    await listenGateway(server, o.listenPort);
     console.log(JSON.stringify({
       ready: true,
       listen: `http://127.0.0.1:${o.listenPort}`,
       upstream: o.upstream,
       via: 'nym-mixnet',
       socksPort: port,
+      localToken,
     }));
     await new Promise<void>((resolve) => {
       const stop = () => server.close(() => resolve());

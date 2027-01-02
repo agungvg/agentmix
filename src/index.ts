@@ -9,7 +9,9 @@ export {
   parseRotateMode,
 } from './presets.js';
 export type { GatewayPreset, ExitProviderPreset, LlmPreset, RotateMode } from './presets.js';
-export { socksFetch } from './socks.js';
+export { socksFetch, MAX_HANDSHAKE_BYTES } from './socks.js';
+export { createGatewayServer, isSafeGatewayPath, listenGateway } from './gateway.js';
+export type { GatewayOptions, GatewayFetch } from './gateway.js';
 export type { SocksResponse, SocksRequestOptions } from './socks.js';
 export {
   buildInitArgs,
@@ -20,8 +22,12 @@ export {
   initIdentity,
   isPortOpen,
   newIdentityId,
+  probeSocks5,
   resolveBinary,
+  resolveBinaryPath,
+  sha256File,
   startClient,
+  verifyBinaryHash,
   stopClient,
   validateIdentityId,
   verifyExistingIdentity,

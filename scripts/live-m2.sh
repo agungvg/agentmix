@@ -25,7 +25,7 @@ else
   LLM_PRESET_ARGS=""
   echo "no provider key in env — audit runs without the optional LLM probe"
 fi
-node dist/cli.js audit --out examples/live-m2-audit $LLM_PRESET_ARGS \
+node dist/cli.js audit --direct-probe --out examples/live-m2-audit $LLM_PRESET_ARGS \
   | tee examples/live-m2-audit.txt || FAIL=$((FAIL+1))
 
 echo "== 2. rotation: 3 LLM calls, --rotate per-call =="
@@ -82,7 +82,7 @@ echo "== done, failed steps: $FAIL =="
 # Kill leftovers, re-check, and fail if any survive.
 if pgrep -af nym-socks5-client >/dev/null; then
   echo "leftover nym-socks5-client found — killing"
-  pkill -f nym-socks5-client || true
+  pkill -x nym-socks5-client || true
   sleep 2
   if pgrep -af nym-socks5-client >/dev/null; then
     echo "FAIL: nym-socks5-client still running after kill"

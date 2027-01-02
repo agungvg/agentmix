@@ -5,10 +5,10 @@
 // AgentMix never falls back to a direct connection.
 
 import { spawn, type ChildProcess } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { randomBytes } from 'node:crypto';
+import { accessSync, constants, existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import net from 'node:net';
 import { DEFAULT_GATEWAY, DEFAULT_PROVIDER, NYM_NODES_FEED } from './presets.js';
 
@@ -27,6 +27,76 @@ export interface TunnelOptions {
 
 export function resolveBinary(explicit?: string): string {
   return explicit ?? process.env.MIXAGENT_NYM_BIN ?? 'nym-socks5-client';
+}
+
+/** Resolve a bare command name against PATH (no shell, no execution). */
+export function resolveBinaryPath(binary: string, pathEnv = process.env.PATH ?? ''): string | null {
+  if (binary.includes('/')) return existsSync(binary) ? binary : null;
+  for (const dir of pathEnv.split(delimiter)) {
+    if (!dir) continue;
+    const candidate = join(dir, binary);
+    try {
+      accessSync(candidate, constants.X_OK);
+      return candidate;
+    } catch { /* keep looking */ }
+  }
+  return null;
+}
+
+export function sha256File(path: string): string {
+  return createHash('sha256').update(readFileSync(path)).digest('hex');
+}
+
+/**
+ * Finding 3 (Sun audit): the tunnel binary was executed with no integrity
+ * check. When MIXAGENT_NYM_BIN_SHA256 is set, the binary must match it
+ * exactly or AgentMix refuses to run it. Hashes are platform/version
+ * specific, so the pin is operator-supplied rather than baked in; unset
+ * means "no pin configured" and is reported as such, never as verified.
+ */
+export function verifyBinaryHash(
+  binary: string,
+  expected = process.env.MIXAGENT_NYM_BIN_SHA256,
+): { pinned: boolean; path: string | null; sha256: string | null } {
+  if (!expected) return { pinned: false, path: resolveBinaryPath(binary), sha256: null };
+  const want = expected.trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(want)) {
+    throw new Error('MIXAGENT_NYM_BIN_SHA256 must be 64 hex chars (a sha256 digest)');
+  }
+  const path = resolveBinaryPath(binary);
+  if (!path) throw new Error(`cannot hash nym-socks5-client: ${binary} not found`);
+  const got = sha256File(path);
+  const ok = timingSafeEqual(Buffer.from(got, 'hex'), Buffer.from(want, 'hex'));
+  if (!ok) {
+    throw new Error(
+      `nym-socks5-client sha256 mismatch for ${path}: got ${got}, pinned ${want} — refusing to run an unverified binary`,
+    );
+  }
+  return { pinned: true, path, sha256: got };
+}
+
+/**
+ * Finding 1 (Sun audit, High): a listener already on the SOCKS port must
+ * never be trusted as the mixnet just because the port is open. Even with
+ * explicit --reuse-tunnel, the listener must at least speak SOCKS5
+ * no-auth greeting. This proves protocol, not identity — reuse stays an
+ * explicit operator opt-in for a client they started themselves.
+ */
+export function probeSocks5(host: string, port: number, timeoutMs = 3_000): Promise<boolean> {
+  return new Promise((resolve) => {
+    const s = net.connect({ host, port });
+    let done = false;
+    const finish = (ok: boolean) => {
+      if (done) return;
+      done = true;
+      s.destroy();
+      resolve(ok);
+    };
+    s.setTimeout(timeoutMs, () => finish(false));
+    s.once('error', () => finish(false));
+    s.once('connect', () => s.write(Buffer.from([0x05, 0x01, 0x00])));
+    s.once('data', (d: Buffer) => finish(d.length >= 2 && d[0] === 0x05 && d[1] === 0x00));
+  });
 }
 
 export function validateIdentityId(id: string): string {
@@ -78,12 +148,20 @@ export function buildRunArgs(id: string, port = 1080): string[] {
 export function verifyExistingIdentity(configDir: string, o: TunnelOptions): void {
   const wanted = [o.provider ?? DEFAULT_PROVIDER.networkRequester, o.gatewayEd ?? DEFAULT_GATEWAY.ed25519]
     .filter((v): v is string => Boolean(v));
+  try {
+    if (lstatSync(configDir).isSymbolicLink()) {
+      throw new Error(`identity "${o.id}" config dir is a symlink — refusing to trust it, use a fresh --id`);
+    }
+  } catch (e) {
+    if ((e as Error).message.includes('symlink')) throw e;
+  }
   let haystack = '';
   const walk = (dir: string, depth: number): void => {
     if (depth > 3 || haystack.length > 1_000_000) return;
     let entries;
     try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return; }
     for (const e of entries) {
+      if (e.isSymbolicLink()) continue; // never follow symlinks out of the config dir
       const full = join(dir, e.name);
       if (e.isDirectory()) walk(full, depth + 1);
       else if (/\.(toml|json|txt)$/i.test(e.name)) {
@@ -97,7 +175,12 @@ export function verifyExistingIdentity(configDir: string, o: TunnelOptions): voi
       `identity "${o.id}" already exists but its config could not be verified — use a fresh --id`,
     );
   }
-  const missing = wanted.filter((v) => !haystack.includes(v));
+  // Exact token match, not substring: a config containing the wanted
+  // value as part of a longer string must not verify.
+  const missing = wanted.filter((v) => {
+    const esc = v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return !new RegExp(`(?<![A-Za-z0-9_-])${esc}(?![A-Za-z0-9_-])`).test(haystack);
+  });
   if (missing.length > 0) {
     throw new Error(
       `identity "${o.id}" was initialised with a different gateway/provider — use a fresh --id for the requested route`,
@@ -142,6 +225,7 @@ export async function initIdentity(
   timeoutMs = 120_000,
 ): Promise<void> {
   validateIdentityId(o.id);
+  verifyBinaryHash(binary);
   const configDir = clientConfigDir(o.id);
   if (existsSync(configDir)) {
     verifyExistingIdentity(configDir, o);
@@ -194,13 +278,40 @@ export async function startClient(
   timeoutMs = 90_000,
 ): Promise<RunningTunnel> {
   const port = o.port ?? 1080;
+  verifyBinaryHash(binary);
+  // Anti-race (finding 1): refuse if anything already listens, checked
+  // again here at spawn time — a listener appearing between the caller's
+  // check and spawn must not be mistaken for our client below.
+  if (await isPortOpen('127.0.0.1', port, 1_000)) {
+    throw new Error(
+      `127.0.0.1:${port} already has a listener — refusing to start/trust an unknown SOCKS5 service`,
+    );
+  }
   const child = spawn(binary, buildRunArgs(o.id, port), {
     detached: true,
     stdio: 'ignore',
   });
   child.unref();
-  child.on('error', () => { /* start failure surfaces via waitForPort */ });
+  let childExited = false;
+  child.on('error', () => { childExited = true; });
+  child.on('exit', () => { childExited = true; });
   const up = await waitForPort('127.0.0.1', port, timeoutMs);
+  if (up && childExited) {
+    throw new Error(
+      `nym-socks5-client (id ${o.id}) exited but 127.0.0.1:${port} is listening — that listener is not ours, refusing to trust it`,
+    );
+  }
+  if (up && !(await probeSocks5('127.0.0.1', port))) {
+    try { process.kill(-child.pid!, 'SIGKILL'); } catch { /* already gone */ }
+    throw new Error(
+      `listener on 127.0.0.1:${port} does not speak SOCKS5 — refusing to trust it as the mixnet`,
+    );
+  }
+  if (up && childExited) {
+    throw new Error(
+      `nym-socks5-client (id ${o.id}) exited after probe but 127.0.0.1:${port} is listening — race listener, refusing to trust it`,
+    );
+  }
   if (!up) {
     try { process.kill(-child.pid!, 'SIGKILL'); } catch { /* already gone */ }
     throw new Error(

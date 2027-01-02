@@ -193,6 +193,12 @@ export interface AuditRunOptions {
   socksPort: number;
   timeoutMs: number;
   testHostname?: string;
+  /**
+   * Finding 4 (Sun audit): sampling the direct IP is a clearnet probe
+   * that reveals it to the echo endpoint. Off by default; without it the
+   * ip-leak probe is honestly inconclusive and the audit cannot pass.
+   */
+  directProbe?: boolean;
   llm?: { preset: LlmPreset; apiKey: string; prompt: string } | null;
   withTunnel: <T>(fn: (port: number) => Promise<T>) => Promise<T>;
 }
@@ -201,7 +207,12 @@ export async function runAudit(o: AuditRunOptions): Promise<AuditReport> {
   const testHostname = o.testHostname ?? DEFAULT_TEST_HOSTNAME;
   const probes: AuditProbeResult[] = [];
   const notes: string[] = [];
-  const direct = await directIpSamples(3);
+  const direct = o.directProbe ? await directIpSamples(3) : [];
+  if (!o.directProbe) {
+    notes.push(
+      'Direct IP was NOT sampled (no --direct-probe): sampling reveals the direct IP to the echo endpoint, so it is opt-in. The ip-leak probe is inconclusive without it.',
+    );
+  }
 
   // 1. No-fallback: with no tunnel listening, a tunnel-only fetch must fail.
   //    (There is no direct code path in socksFetch — this proves it live.)
@@ -288,7 +299,9 @@ export async function runAudit(o: AuditRunOptions): Promise<AuditReport> {
           name: 'ip-leak',
           status: 'inconclusive',
           gating: true,
-          detail: `exit IP ${exit} observed but no direct samples could be taken — cannot compare`,
+          detail: o.directProbe
+            ? `exit IP ${exit} observed but no direct samples could be taken — cannot compare`
+            : `exit IP ${exit} observed but direct IP was not sampled (pass --direct-probe; it reveals your direct IP to the echo endpoint) — cannot compare`,
           evidence: { exitIp: exit },
         });
       } else {

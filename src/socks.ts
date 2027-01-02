@@ -34,6 +34,9 @@ const DEFAULT_MAX_RESPONSE_BYTES = 10 * 1024 * 1024;
  * (socket.unshift() across attach/detach cycles silently drops data on
  * some Node versions — keep leftovers here instead.)
  */
+/** Handshake replies are a few bytes; anything beyond this is a flood. */
+export const MAX_HANDSHAKE_BYTES = 64 * 1024;
+
 class BufferedReader {
   private buf = Buffer.alloc(0);
   private waiters: Array<() => void> = [];
@@ -41,7 +44,17 @@ class BufferedReader {
 
   constructor(private readonly socket: net.Socket) {
     socket.on('data', (d: Buffer) => {
-      this.buf = Buffer.concat([this.buf, d]);
+      // Finding 6 (Sun audit): cap buffered handshake bytes too, not just
+      // the HTTP body — a hostile/broken SOCKS endpoint must not be able
+      // to exhaust memory before the handshake even completes.
+      if (this.buf.length + d.length > MAX_HANDSHAKE_BYTES) {
+        this.error = new Error(
+          `SOCKS5 handshake exceeded ${MAX_HANDSHAKE_BYTES} bytes — refusing unbounded response`,
+        );
+        this.socket.destroy();
+      } else {
+        this.buf = Buffer.concat([this.buf, d]);
+      }
       const w = this.waiters;
       this.waiters = [];
       w.forEach((fn) => fn());
@@ -205,6 +218,9 @@ function parseHttpResponse(buf: Buffer): ParsedResponse | null {
     }
     body = Buffer.concat(out);
   } else if (headers['content-length']) {
+    if (!/^\d+$/.test(headers['content-length'].trim())) {
+      throw new Error('bad content-length in response');
+    }
     const len = parseInt(headers['content-length'], 10);
     if (body.length < len) return null;
     body = body.subarray(0, len);
@@ -258,8 +274,9 @@ export async function socksFetch(
   if (u.protocol === 'https:') {
     stream = tls.connect({ socket: raw, servername: u.hostname });
     await new Promise<void>((resolve, reject) => {
-      stream.once('secureConnect', resolve);
-      stream.once('error', reject);
+      const t = setTimeout(() => { stream.destroy(); reject(new Error(`TLS handshake to ${u.host} timed out after ${timeoutMs} ms`)); }, timeoutMs);
+      stream.once('secureConnect', () => { clearTimeout(t); resolve(); });
+      stream.once('error', (e) => { clearTimeout(t); reject(e); });
     });
   }
 
@@ -284,6 +301,10 @@ export async function socksFetch(
   let receivedBytes = 0;
   // Any bytes the SOCKS5 handshake left buffered belong to the HTTP reply.
   if (handshakeLeftover.length > 0) { chunks.push(handshakeLeftover); receivedBytes += handshakeLeftover.length; }
+  if (receivedBytes > maxResponseBytes) {
+    stream.destroy();
+    throw new Error(`response from ${u.host} exceeded ${maxResponseBytes} bytes`);
+  }
   let ttfbMs = -1;
   const result = await new Promise<Buffer>((resolve, reject) => {
     const timer = setTimeout(() => {
