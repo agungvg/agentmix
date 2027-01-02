@@ -17,6 +17,13 @@
   --sans:Inter,ui-sans-system,system-ui,-apple-system,"Segoe UI",sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);
 }
+html[data-theme="light"]{--night:#f3ead8;--night2:#fff8ea;--night3:#efe3cb;--paper:#191b28;--paper2:#2a2d42;--ink:#f3ead8;--slate:#4a5178;--slate-dim:#8b96c4;--line:rgba(25,27,40,.18)}
+html[data-theme="light"] .topbar{background:rgba(243,234,216,.92)}
+html[data-theme="light"] .lede{color:#3c405a}
+html[data-theme="light"] .proof-in{background:#191b28;color:#f3ead8}
+html[data-theme="light"] .pstat>span{color:#c6cadd}
+html[data-theme="light"] .readout{background:rgba(255,248,234,.8)}
+.theme-btn{border:2px solid var(--slate-dim);background:transparent;color:var(--paper);border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;min-height:40px}
 *{box-sizing:border-box}
 html{scroll-behavior:auto}
 body{margin:0;background:var(--night);color:var(--paper);font-family:var(--sans);line-height:1.55;overflow-x:hidden}
@@ -429,6 +436,31 @@ html{scroll-behavior:auto}
 @media(max-width:640px){.sheet-dir{grid-template-columns:1fr}.logo-mark{width:36px;height:36px}.brand-word small{display:none}.subnav a{min-height:44px}.pager a{flex:1;justify-content:center}.finale-logo .logo-mark{width:56px;height:56px}.finale-logo{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.page.on,.subsheet.on{animation:none}}
 
+/* ===== plain-English guide + recorded proof receipt (2027-01-02c) ===== */
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0 8px}
+.guide-card{background:linear-gradient(180deg,var(--night3),var(--night2));border:1px solid var(--slate-dim);border-radius:18px;padding:22px;min-width:0}
+.guide-card.warn{border-color:var(--brass)}
+.guide-card h3{margin:0 0 10px;font-size:21px;line-height:1.15}
+.guide-card p,.guide-card li{color:#c6cadd;font-size:15px;line-height:1.55}
+.guide-card p{margin:0}.guide-card ul,.guide-card ol{margin:0;padding-left:20px}
+.guide-card li+li{margin-top:7px}
+.guide-kicker{font:800 10.5px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--brass);margin-bottom:9px}
+.flow{counter-reset:flow;list-style:none;padding:0!important}
+.flow li{counter-increment:flow;position:relative;padding-left:38px}
+.flow li:before{content:counter(flow);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--paper);color:var(--ink);font:900 13px var(--mono)}
+.receipt{margin:22px 0;border:1px solid var(--brass);border-radius:18px;background:linear-gradient(180deg,#1b1e31,#111423);padding:22px;box-shadow:0 18px 44px rgba(0,0,0,.28)}
+.receipt-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;border-bottom:1px dashed var(--slate-dim);padding-bottom:16px;margin-bottom:8px}
+.receipt-head h3{margin:0;font-size:24px;line-height:1.1}.receipt-head p{margin:6px 0 0;color:#b9bed8;font-size:14px;max-width:620px}
+.receipt-stamp{font:900 13px var(--mono);letter-spacing:.12em;color:var(--signal);border:2px solid var(--signal);border-radius:10px;padding:9px 12px;transform:rotate(-3deg);white-space:nowrap}
+.receipt table{width:100%;border-collapse:collapse;font-size:14.5px}
+.receipt th,.receipt td{padding:11px 8px;border-bottom:1px dashed var(--line);text-align:left;vertical-align:top}
+.receipt th{width:31%;font:800 11px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--slate)}
+.receipt td{color:#e7e2d2}.receipt td small{display:block;color:#aeb6d8;margin-top:3px;line-height:1.45}
+.proof-links{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.proof-links a{min-height:44px;display:inline-flex;align-items:center;padding:10px 14px;border:1px solid var(--slate-dim);border-radius:999px;color:var(--paper);font-weight:850;font-size:13.5px}
+.proof-links a:hover{border-color:var(--brass);text-decoration:none}
+@media(max-width:760px){.guide-grid{grid-template-columns:1fr}.guide-card,.receipt{padding:17px}.receipt th,.receipt td{display:block;width:auto;padding:7px 2px}.receipt th{border-bottom:0;padding-bottom:0}.receipt td{padding-top:2px}}
+
 /* ===== non-standard sheet model (2027-01-02b): numbered dispatch tabs,
    mobile = bottom sheet dock. Menu swaps the sheet, never scrolls to it. ===== */
 .nav{gap:6px;align-items:flex-end}
@@ -482,6 +514,7 @@ main{min-height:72vh}
     <nav class="nav" aria-label="Primary">
       <a href="#/home" data-nav="home">Home</a><a href="#/dashboard" data-nav="dashboard">Dashboard</a><a href="#/tutorial" data-nav="tutorial">Tutorial</a><a href="#/builder" data-nav="builder">Builder</a><a href="#/route" data-nav="route">Route</a><a href="#/prove" data-nav="prove">Prove</a><a href="#/limits" data-nav="limits">Limits</a><a href="#/faq" data-nav="faq">FAQ</a>
     </nav>
+    <button class="theme-btn" id="themeBtn" type="button" aria-pressed="true">☾ Dark</button>
     <a class="btn ghost small" href="https://github.com/agungvg/agentmix">GitHub</a>
   </div>
 </header>
@@ -511,7 +544,7 @@ main{min-height:72vh}
       </div>
 
       <div class="board" id="board" data-depth="4">
-        <div class="board-head"><h2>Dispatch board</h2><span>recorded run · 2026-11-30</span></div>
+        <div class="board-head"><h2>Dispatch board</h2><span>live run · 2027-01-02</span></div>
         <div class="stamp" id="stamp">LEAKED: 0</div>
         <svg class="scene" viewBox="0 0 560 250" role="img" aria-label="Packet route: agent, gateway, mixnet, exit, provider">
           <path id="routePath" d="M46 196 C130 70 210 60 280 118 S430 210 514 84" fill="none"
@@ -529,7 +562,7 @@ main{min-height:72vh}
           </g>
         </svg>
         <div class="readout" aria-live="polite">
-          <div><div class="who" id="readWho">Standing by</div><div class="what" id="readWhat">direct IP 34.215.243.36</div></div>
+          <div><div class="who" id="readWho">Standing by</div><div class="what" id="readWhat">direct IP 173.201.47.186</div></div>
           <button class="btn ghost small" id="shareBtn" type="button" disabled>Share card PNG</button>
         </div>
         <div class="replay-controls" aria-label="Recorded route replay controls">
@@ -539,9 +572,9 @@ main{min-height:72vh}
           <button id="resetBtn" type="button">Reset</button>
         </div>
         <div class="replay-meta">
-          <div><span>Recorded exit</span><b>15.204.253.244</b></div>
-          <div><span>Mixnet latency</span><b>~2.001 s median</b></div>
-          <div><span>Provider result</span><b>Gemini HTTP 200 · PONG</b></div>
+          <div><span>Live exit</span><b>15.204.253.244</b></div>
+          <div><span>Check TTFB</span><b>1692 ms</b></div>
+          <div><span>Hermes via gateway</span><b>PONG · exit 15.204.253.244</b></div>
         </div>
       </div>
     </div>
@@ -553,7 +586,7 @@ main{min-height:72vh}
       <div class="pstat"><strong><span data-count="0">0</span><i> leaks</i></strong><span>sealed-namespace audit verdict</span></div>
       <div class="pstat"><strong><span data-count="2">2</span> exits</strong><span>distinct exit IPs proven in rotation</span></div>
       <div class="pstat"><strong><span data-count="20">20</span>/20</strong><span>direct + mixnet latency runs succeeded</span></div>
-      <div class="pstat"><strong><span data-count="44">44</span> tests</strong><span>deterministic tests passing locally</span></div>
+      <div class="pstat"><strong><span data-count="49">49</span> tests</strong><span>deterministic tests passing locally</span></div>
     </div>
   </div>
 
@@ -561,7 +594,7 @@ main{min-height:72vh}
     <a href="#/dashboard"><b>01 · Dashboard</b><span>Live browser audit, exposure score, recorded replay</span></a>
     <a href="#/tutorial"><b>02 · Tutorial</b><span>Eight steps to a stamped receipt</span></a>
     <a href="#/builder"><b>03 · Builder</b><span>Copy-ready local commands</span></a>
-    <a href="#/prove"><b>04 · Prove</b><span>Recorded evidence, probe by probe</span></a>
+    <a href="#/prove"><b>04 · Prove</b><span>Live result 2027-01-02 + recorded evidence</span></a>
   </nav>
   </div><!-- /page home -->
 
@@ -664,6 +697,41 @@ main{min-height:72vh}
     <h2>Eight steps.<br><span style="color:var(--signal)">No shortcuts.</span></h2>
     <p class="intro">Follow in order, tick each step. Progress saves in this browser. You need Node 20+, the official <code>nym-socks5-client</code> binary, and your own provider key. AgentMix holds no keys and runs no server.</p>
 
+    <div class="guide-grid" aria-label="Plain-English AgentMix guide">
+      <article class="guide-card warn">
+        <div class="guide-kicker">Read this first</div>
+        <h3>This website is not the tunnel.</h3>
+        <p>AgentMix itself is a <b>command-line program</b> that runs on your laptop or server. There is no phone app and no install button on this page. This website is the guide, command builder, and recorded-evidence receipt. A browser tab cannot route your agent through Nym; the local CLI does that.</p>
+      </article>
+      <article class="guide-card">
+        <div class="guide-kicker">What “agentic” means</div>
+        <h3>Built for agents. Usable manually.</h3>
+        <p>An agent is a program that calls APIs by itself — for example Hermes, a bot, or a script calling Gemini, Groq, or OpenRouter. You can also run every AgentMix command manually from a terminal. It is not a general phone VPN, and tools that ignore proxy settings are not magically routed — use the <code>mixagent serve</code> gateway for those. <b>Support for all agents: soon.</b></p>
+      </article>
+      <article class="guide-card">
+        <div class="guide-kicker">How one request travels</div>
+        <h3>From your machine to the provider</h3>
+        <ol class="flow">
+          <li>Your agent or terminal starts an API request.</li>
+          <li>AgentMix receives it locally instead of letting it leave directly.</li>
+          <li>The official Nym SOCKS5 client carries it through the mixnet.</li>
+          <li>It exits from a Nym exit provider.</li>
+          <li>The API provider sees the exit IP, not the operator IP.</li>
+          <li>The response returns through Nym to AgentMix, then to your agent.</li>
+        </ol>
+      </article>
+      <article class="guide-card">
+        <div class="guide-kicker">What it hides — and what it does not</div>
+        <h3>Network metadata, not account identity.</h3>
+        <ul>
+          <li><b>Hidden from the provider:</b> the operator IP and direct network path.</li>
+          <li><b>Not hidden:</b> your API account, request content, or the fact that your key made the call.</li>
+          <li><b>Fail-closed:</b> if the tunnel is down, the request fails. AgentMix never silently falls back to a direct connection.</li>
+          <li><b>Rotation:</b> use a fresh identity per call or per task.</li>
+        </ul>
+      </article>
+    </div>
+
     <nav class="subnav" aria-label="tutorial sub-sheets"><span class="subnav-lab">Sheet</span><a href="#/tutorial/part-1" data-sub="part-1">Steps 1–4 · install &amp; call</a><a href="#/tutorial/part-2" data-sub="part-2">Steps 5–8 · rotate &amp; audit</a></nav>
     <div class="tut-progress"><strong id="tutCount">0 / 8</strong><div class="progress"><i id="tutBar"></i></div><span id="tutWord">Start with prerequisites.</span><button class="chip" id="tutReset" type="button">Reset progress</button></div>
     <div class="steps" id="tutSteps" data-sub="part-1">
@@ -684,7 +752,11 @@ mixagent llm --preset gemini \
       <article class="step"><div class="no">5</div><div><h3>Rotate identity</h3><p>Per-call gives a fresh identity and exit every call; per-task once per command; off reuses the mixagent identity. A different exit needs a different exit provider — resolve one with <code>--provider-hostname</code>. Three per-call runs should show at least two exit IPs.</p><pre>mixagent llm --preset gemini --rotate per-call --json \
   --prompt "Reply with exactly the word PONG."
 # repeat 3x, compare exitIp values</pre><label class="chk"><input type="checkbox" data-step="4"> Saw at least two distinct exit IPs</label></div></article>
-      <article class="step"><div class="no">6</div><div><h3>Route your own tools</h3><p><code>run</code> sets <code>ALL_PROXY=socks5h://127.0.0.1:1080</code>. Only tools honouring it are routed — curl does. If something unknown already listens on the port, AgentMix refuses to trust it; stop it, pick <code>--socks-port</code>, or pass <code>--reuse-tunnel</code> only for a tunnel you started.</p><pre>mixagent run -- curl -s https://checkip.amazonaws.com</pre><label class="chk"><input type="checkbox" data-step="5"> curl prints the exit IP, not yours</label></div></article>
+      <article class="step"><div class="no">6</div><div><h3>Route your agent</h3><p>Two routes. <code>run</code> sets <code>ALL_PROXY</code> — only tools honouring it are routed (curl does; Hermes does not, proven 2027-01-02). For agents that ignore proxy env, <code>mixagent serve</code> is a local LLM gateway: point the agent at it, it forwards through Nym. Kill the gateway and the agent fails — no fallback.</p><pre>mixagent run -- curl -s https://checkip.amazonaws.com
+
+mixagent serve --upstream https://integrate.api.nvidia.com \
+  --listen-port 8791 --upstream-key-env NVIDIA_API_KEY
+# Hermes: --provider custom --base-url http://127.0.0.1:8791/v1</pre><label class="chk"><input type="checkbox" data-step="5"> Agent reply came via exit IP; gateway off = agent fails</label></div></article>
       <article class="step"><div class="no">7</div><div><h3>Run the leak audit</h3><p>Six probes: no-fallback, sealed namespace, WebRTC N/A, IP leak, DNS leak, optional LLM. Pass means <code>leaked: 0</code> and zero gating inconclusive. Anything else exits non-zero — read the JSON, fix the cause, rerun. Never edit a report into passing.</p><pre>mixagent audit --out examples/audit --llm-preset gemini
 cat examples/audit.md</pre><label class="chk"><input type="checkbox" data-step="6"> Report says leaked: 0, verdict PASS</label></div></article>
       <article class="step"><div class="no">8</div><div><h3>Troubleshoot like an operator</h3><p>Stall or timeout: AgentMix retries once on a fresh identity, then fails loudly — known IPR stall, never a clearnet fallback. Port busy: another <code>--socks-port</code>. Same exit every time: change exit provider hostname. Provider error: availability, not a leak; the audit marks it non-gating. Slow: ~2 s is normal mixnet latency.</p><pre>mixagent check --reuse-tunnel   # only your own tunnel
@@ -754,7 +826,60 @@ mixagent llm --preset groq --rotate per-task \
           <nav class="subnav" aria-label="Story sub-sheets"><span class="subnav-lab">Sheet</span><a href="#/route" data-sib="route">01 Route</a><a href="#/prove" data-sib="prove">02 Prove</a><a href="#/limits" data-sib="limits">03 Limits</a></nav>
           <h2 class="sec">A pass is<br><span class="thin">earned.</span></h2>
           <p><code>mixagent audit</code> writes JSON and Markdown. <b>leaked: 0</b> prints only when every gating probe ran and passed. A probe that cannot run is inconclusive — and fails the audit.</p>
-          <div class="verdict"><strong>Recorded verdict: leaked: 0</strong><span>2026-11-30 · gateway gw-us-01.nym.aethergate.org<br>provider nym-exit.us-node2.oceanus.li · exit 15.204.253.244</span></div>
+          <div class="verdict"><strong>Result 2027-01-02: leaked: 0 · PASS</strong><span>direct 173.201.47.186 → exit 15.204.253.244<br>Hermes via gateway: PONG</span></div>
+
+          <div class="receipt" aria-label="Live AgentMix and Hermes result 2027-01-02">
+            <div class="receipt-head">
+              <div>
+                <div class="guide-kicker">Live result · 2 January 2027</div>
+                <h3>Direct 173.201.47.186 → exit 15.204.253.244. Hermes: PONG.</h3>
+                <p>Run on the test host the same day. This page does not run the tunnel; the CLI did.</p>
+              </div>
+              <div class="receipt-stamp">LEAKED: 0 · PASS</div>
+            </div>
+            <table><tbody>
+              <tr><th>Check</th><td><b>exit 15.204.253.244 · HTTP 200 · 1692 ms</b><small>Direct IP sampled 3×: 173.201.47.186.</small></td></tr>
+              <tr><th>Fetch</th><td><b>HTTP 200 · body 15.204.253.244</b></td></tr>
+              <tr><th>Audit</th><td><b>leaked: 0 · inconclusive: 0 · PASS</b></td></tr>
+              <tr><th>Hermes</th><td><b>PONG via <code>mixagent serve</code> gateway</b><small>Gateway log: POST /v1/chat/completions → 200. Model nvidia/nemotron-3-ultra-550b-a55b, free route.</small></td></tr>
+              <tr><th>Negative</th><td><b>Gateway killed → Hermes failed, no reply.</b><small>No clearnet fallback rescued it.</small></td></tr>
+              <tr><th>Honest limit</th><td><b>Hermes ignores proxy env.</b><small>Dead ALL_PROXY/HTTPS_PROXY still replied PONG, so proxy-env wrapping is not proof for Hermes. The local gateway is the forced route.</small></td></tr>
+            </tbody></table>
+            <p><b>Support for all agents: soon.</b> Hermes is the first live agent test; MCP/SDK/bridge presets are in testing.</p>
+          </div>
+
+          <div class="receipt" aria-label="Recorded AgentMix proof receipt">
+            <div class="receipt-head">
+              <div>
+                <div class="guide-kicker">Recorded proof receipt · 30 November 2026</div>
+                <h3>It really ran. Here is the receipt.</h3>
+                <p>These are recorded results from the local CLI on the test host. This page does <b>not</b> run a live Nym tunnel in your browser, and the dashboard browser checks are not mixnet proof.</p>
+              </div>
+              <div class="receipt-stamp">LEAKED: 0 · PASS</div>
+            </div>
+            <table>
+              <tbody>
+                <tr><th>Direct IP</th><td><b>34.215.243.36</b><small>Sampled three times; all three samples were identical.</small></td></tr>
+                <tr><th>First mixnet exit</th><td><b>15.204.253.244</b><small>Different from the direct IP. Gateway gw-us-01.nym.aethergate.org · provider nym-exit.us-node2.oceanus.li.</small></td></tr>
+                <tr><th>Second distinct exit</th><td><b>40.160.137.75</b><small>Proven with a routed check via us-node3. Honest caveat: the Gemini LLM call through that second exit returned HTTP 403, so this exit is proven by check, not by an LLM PONG.</small></td></tr>
+                <tr><th>Routed fetch</th><td><b>HTTP 200 · body 15.204.253.244</b><small>The IP echo service saw the mixnet exit, not the direct IP.</small></td></tr>
+                <tr><th>Real LLM call</th><td><b>Gemini · HTTP 200 · PONG</b><small>Model gemini-3-flash-preview through the mixnet; rotation calls also returned PONG with exitIp 15.204.253.244.</small></td></tr>
+                <tr><th>Leak audit</th><td><b>leaked: 0 · gating inconclusive: 0 · PASS</b><small>No-fallback, sealed-namespace, IP-leak, and DNS-leak probes passed; LLM-via-tunnel passed as a non-gating probe; WebRTC/STUN is honestly N/A for a headless CLI.</small></td></tr>
+                <tr><th>Latency</th><td><b>Direct ~0.198 s → mixnet ~2.001 s</b><small>Mean TTFB over 10 runs each, 20/20 succeeded. Direct range 0.179–0.214 s; mixnet range 1.687–2.381 s.</small></td></tr>
+              </tbody>
+            </table>
+            <div class="proof-links" aria-label="Proof and report links">
+              <a href="https://github.com/agungvg/agentmix">Source repository</a>
+              <a href="https://github.com/agungvg/agentmix/blob/main/M1-REPORT.md">Milestone 1 report</a>
+              <a href="https://github.com/agungvg/agentmix/blob/main/M2-REPORT.md">Milestone 2 report</a>
+              <a href="https://github.com/agungvg/agentmix/tree/main/examples">Raw recorded examples</a>
+              <a href="https://github.com/agungvg/agentmix/blob/main/examples/live-m2-audit.md">Raw audit receipt</a>
+              <a href="https://github.com/agungvg/agentmix/releases/tag/v0.2.0">v0.2.0 release</a>
+              <a href="https://forum.nym.com/t/agentmix-v0-2-0-milestone-2-leak-audit-release-build-with-nym/2848">Phase 2 forum report</a>
+              <a href="https://forum.nym.com/t/agentmix-a-private-traffic-router-leak-audit-for-ai-agents-build-with-nym/2842">Proposal thread</a>
+            </div>
+          </div>
+
           <div class="toolbar" aria-label="Filter recorded audit evidence">
             <button class="chip evidence-filter" type="button" data-filter="all" aria-pressed="true">All probes</button>
             <button class="chip evidence-filter" type="button" data-filter="pass" aria-pressed="false">Pass</button>
@@ -867,15 +992,20 @@ mixagent llm --preset groq --rotate per-task \
 <footer>
   <div class="wrap foot">
     <span>AgentMix · MIT · Built for Build with Nym</span>
-    <span>Recorded evidence 2026-11-30 · review status updated 2026-12-26 · sheet build 2027-01-02b · menu = separate sheets, no scroll-nav</span>
+    <span>Live proof 2027-01-02 · recorded evidence 2026-11-30 · sheet build 2027-01-02d · result first · dark/light · menu = separate sheets, no scroll-nav</span>
   </div>
 </footer>
 
 <script>
+/* theme: dark default (night dispatch), light on toggle, saved */
+(function(){const b=document.getElementById("themeBtn");const saved=localStorage.getItem("agentmix-theme");
+ const apply=t=>{document.documentElement.dataset.theme=t;b.textContent=t==="dark"?"☾ Dark":"☀ Light";b.setAttribute("aria-pressed",t==="dark");};
+ apply(saved==="light"?"light":"dark");
+ b.addEventListener("click",()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";localStorage.setItem("agentmix-theme",t);apply(t);});})();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ticker */
-const tickItems = "LEAKED: 0 ✦ 2 EXIT IPS PROVEN ✦ 20/20 RUNS ✦ 44 TESTS ✦ FAIL CLOSED ✦ FRESH IDENTITY PER CALL ✦ NO CLEARNET FALLBACK ✦ ";
+const tickItems = "LEAKED: 0 ✦ 2 EXIT IPS PROVEN ✦ 20/20 RUNS ✦ 49 TESTS ✦ FAIL CLOSED ✦ FRESH IDENTITY PER CALL ✦ NO CLEARNET FALLBACK ✦ ";
 document.getElementById("ticker").textContent = tickItems.repeat(4);
 
 /* ---------- signature effect: route the packet ---------- */
@@ -894,11 +1024,11 @@ trail.style.strokeDasharray = L;
 trail.style.strokeDashoffset = L;
 
 const stops = [
-  { t: 0.00, who: "Agent",    what: "direct IP 34.215.243.36" },
+  { t: 0.00, who: "Agent",    what: "direct IP 173.201.47.186" },
   { t: 0.30, who: "Gateway",  what: "identity sealed · entering mixnet" },
   { t: 0.55, who: "Mixnet",   what: "hops shuffle · origin gone" },
   { t: 0.80, who: "Exit",     what: "exit IP 15.204.253.244" },
-  { t: 1.00, who: "Provider", what: "Gemini · HTTP 200 · <em>PONG</em>" }
+  { t: 1.00, who: "Provider", what: "Hermes via gateway · <em>PONG</em>" }
 ];
 let routing = false, routed = false;
 

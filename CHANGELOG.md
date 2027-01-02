@@ -2,6 +2,24 @@
 
 ## Unreleased — deliverables-review hardening (local, not published)
 
+- `mixagent serve` — local OpenAI-compatible LLM gateway on loopback.
+  Agents that ignore proxy env vars (Hermes proven 2027-01-02: a dead
+  `ALL_PROXY`/`HTTPS_PROXY` still answered direct, and its fallback
+  providers mask a dead route) point their provider `base_url` at
+  AgentMix instead; every request is forwarded through the mixnet or
+  fails with 502 — no clearnet fallback. Upstream key injected from
+  env (`--upstream-key-env`), agent holds a dummy local key.
+  Live proof 2027-01-02: Hermes (fallback disabled) via gateway
+  replied PONG, gateway log `POST /v1/chat/completions -> 200`,
+  exit IP 15.204.253.244 vs direct 173.201.47.186; gateway killed,
+  Hermes failed (timeout, no reply).
+- Audit sealed-namespace: a fresh netns has `lo` DOWN with no address,
+  so `os.networkInterfaces()` returns `{}`; that empty list is now
+  classified as loopback-only isolation (DNS+TCP both failed), and the
+  probe brings `lo` up first when `ip` is available. Non-loopback
+  interfaces remain inconclusive, DNS/TCP success remains a leak.
+  Live rerun 2027-01-02: `leaked: 0`, verdict PASS.
+
 - Custom `--socks-port` is now passed to `nym-socks5-client run`
   (`--host 127.0.0.1 --port <n>`); previously the CLI waited on a port the
   client had never opened.

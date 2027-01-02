@@ -1,0 +1,39 @@
+[2027-01-02T12:47:35+07:00 WIB / 2027-01-02T05:47:35+00:00 UTC] === Hermes via AgentMix gateway LIVE PROOF 2027-01-02 ===
+Hermes provider: custom base_url=http://127.0.0.1:8791/v1 (AgentMix gateway)
+Upstream: https://integrate.api.nvidia.com model: nvidia/nemotron-3-ultra-550b-a55b
+direct_ip: 173.201.47.186
+
+[2027-01-02T12:47:35+07:00 WIB / 2027-01-02T05:47:35+00:00 UTC] --- start mixagent serve ---
+gateway_pid:5542
+gateway_ready:1 after ~24s healthz:{"ok":true,"upstream":"https://integrate.api.nvidia.com","via":"nym-mixnet"}
+exit_ip_via_gateway: {"exitIp":"15.204.253.244","ttfbMs":1419}
+[2027-01-02T12:47:59+07:00 WIB / 2027-01-02T05:47:59+00:00 UTC] --- Hermes through gateway ---
+⚠ A previous `hermes update` pulled new code but did not restart running gateways.
+  Gateways may still be serving pre-update modules (mixed sys.modules).
+  Run `hermes update` or `hermes gateway restart`.
+PONG
+
+session_id: local-796946761f9135e4b1f44ecb5885f9ce0c96ab5409c695aa8c78a3f95d2d378b
+[2027-01-02T12:48:24+07:00 WIB / 2027-01-02T05:48:24+00:00 UTC] hermes_via_gateway_exit:0 latency_s:25
+--- gateway server log ---
+{"ready":true,"listen":"http://127.0.0.1:8791","upstream":"https://integrate.api.nvidia.com","via":"nym-mixnet","socksPort":1080}
+GET /exit-ip -> 200 1421ms
+GET /api/v1/models -> 404 1436ms
+GET /api/tags -> 404 1348ms
+GET /v1/props -> 404 1097ms
+GET /props -> 404 2833ms
+GET /version -> 404 1223ms
+GET /v1/models -> 200 1417ms
+GET /v1/models -> 200 1284ms
+POST /api/show -> 404 4988ms
+POST /v1/chat/completions -> 200 5972ms
+[2027-01-02T12:48:24+07:00 WIB / 2027-01-02T05:48:24+00:00 UTC] --- negative: kill gateway, Hermes must fail ---
+⚠ A previous `hermes update` pulled new code but did not restart running gateways.
+  Gateways may still be serving pre-update modules (mixed sys.modules).
+  Run `hermes update` or `hermes gateway restart`.
+PONG
+
+session_id: local-3f1c2f7a77b06051e8fd0a86f0cf7e2443210da740bb1352ed7c469e041209ad
+[2027-01-02T12:48:36+07:00 WIB / 2027-01-02T05:48:36+00:00 UTC] hermes_gateway_dead_exit:0 latency_s:9 (non-zero expected)
+no nym-socks5-client running (clean)
+[2027-01-02T12:48:38+07:00 WIB / 2027-01-02T05:48:38+00:00 UTC] DONE

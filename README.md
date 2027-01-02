@@ -53,6 +53,16 @@ mixagent audit --out examples/audit --llm-preset gemini
 # Run any command with its traffic routed (tools must honour ALL_PROXY, e.g. curl)
 mixagent run -- curl -s https://checkip.amazonaws.com
 
+# Local LLM gateway for agents that ignore proxy env vars: point the
+# agent's provider base_url at AgentMix, every request exits via Nym.
+# The upstream key is injected from env; the agent holds a dummy local key.
+export NVIDIA_API_KEY=...
+mixagent serve --upstream https://integrate.api.nvidia.com \
+  --listen-port 8791 --upstream-key-env NVIDIA_API_KEY
+# then e.g. Hermes: --provider custom --base-url http://127.0.0.1:8791/v1 \
+#   --api-key agentmix-local -m nvidia/nemotron-3-ultra-550b-a55b
+# GET /healthz and /exit-ip on the gateway prove liveness + exit IP.
+
 # Version
 mixagent --version
 

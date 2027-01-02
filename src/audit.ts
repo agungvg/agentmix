@@ -110,7 +110,13 @@ export function classifySealedProbe(
 ): { status: 'pass' | 'leak' | 'inconclusive'; detail: string } {
   const dnsLeaked = out.dns === 'RESOLVED';
   const tcpLeaked = out.tcp === 'CONNECTED';
-  const onlyLoopback = out.interfaces.length === 1 && out.interfaces[0] === 'lo';
+  // In a fresh network namespace `lo` starts DOWN with no address, so
+  // os.networkInterfaces() legitimately returns {} (interfaces: []) even
+  // though loopback is the only interface that exists. Empty therefore
+  // proves the same isolation as ['lo'] — provided DNS and TCP both
+  // failed, which is checked above. Any non-loopback interface still
+  // makes the probe inconclusive, never a pass.
+  const onlyLoopback = out.interfaces.every((name) => name === 'lo');
   if (dnsLeaked || tcpLeaked) {
     return {
       status: 'leak',
@@ -125,7 +131,7 @@ export function classifySealedProbe(
   }
   return {
     status: 'pass',
-    detail: `no direct path inside sealed namespace (dns ${out.dns}, tcp ${out.tcp}, interfaces: lo — loopback only)`,
+    detail: `no direct path inside sealed namespace (dns ${out.dns}, tcp ${out.tcp}, interfaces: ${out.interfaces.join(',') || '(none up — lo down, no address)'} — loopback only)`,
   };
 }
 
@@ -135,7 +141,17 @@ function runSealedProbe(
   return new Promise((resolve) => {
     execFile(
       'unshare',
-      ['-Urn', 'node', '--input-type=module', '-e', SEALED_PROBE_SCRIPT],
+      // Bring loopback up first (best effort) so the probe can report
+      // ['lo'] instead of [] on hosts where `ip` is available; the
+      // classifier accepts either, and a missing `ip` changes nothing.
+      [
+        '-Urn',
+        'sh',
+        '-c',
+        'ip link set lo up 2>/dev/null; exec node --input-type=module -e "$1"',
+        'sh',
+        SEALED_PROBE_SCRIPT,
+      ],
       { timeout: timeoutMs },
       (error, stdout, stderr) => {
         if (error && (error as NodeJS.ErrnoException).code === 'ENOENT') {

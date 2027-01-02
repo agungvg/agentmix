@@ -1,0 +1,31 @@
+[2027-01-02T12:40:46+07:00 WIB / 2027-01-02T05:40:46+00:00 UTC] === Hermes via AgentMix LIVE PROOF 2027-01-02 ===
+Hermes Agent v1.0.0 (2026.9.24) · stable · local 2e0157dd9307
+Install directory: /data/home/.hermes/hermes-agent
+provider: nvidia (integrate.api.nvidia.com) model: nvidia/nemotron-3-ultra-550b-a55b
+
+[2027-01-02T12:40:47+07:00 WIB / 2027-01-02T05:40:47+00:00 UTC] --- 1. Hermes DIRECT baseline ---
+direct_ip: 173.201.47.186
+
+⚠ A previous `hermes update` pulled new code but did not restart running gateways.
+  Gateways may still be serving pre-update modules (mixed sys.modules).
+  Run `hermes update` or `hermes gateway restart`.
+PONG
+
+session_id: local-88e48a8bb90bee8fa08e7b851c99e50d594c02f6ef1bb79975819e2d5de31e85
+[2027-01-02T12:41:08+07:00 WIB / 2027-01-02T05:41:08+00:00 UTC] hermes_direct_exit:0 latency_s:21
+
+[2027-01-02T12:41:08+07:00 WIB / 2027-01-02T05:41:08+00:00 UTC] --- 2. Hermes THROUGH AgentMix/Nym (mixagent run) ---
+ALL_PROXY=socks5h://127.0.0.1:1080
+exit_ip_inside_tunnel: 15.204.253.244
+
+⚠ A previous `hermes update` pulled new code but did not restart running gateways.
+  Gateways may still be serving pre-update modules (mixed sys.modules).
+  Run `hermes update` or `hermes gateway restart`.
+PONG
+
+session_id: local-c8c044150aaa2c0cbf61711c6ab8d433446749a19d8c6020cfca0ac57b152173
+hermes_inside_exit:0 latency_s:5
+[2027-01-02T12:41:38+07:00 WIB / 2027-01-02T05:41:38+00:00 UTC] hermes_via_agentmix_exit:0 total_latency_s:30
+
+no nym-socks5-client running (clean)
+[2027-01-02T12:41:38+07:00 WIB / 2027-01-02T05:41:38+00:00 UTC] DONE

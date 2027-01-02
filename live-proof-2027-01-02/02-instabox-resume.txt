@@ -1,0 +1,24 @@
+=== instabox resume hermes-lab ===
+2027-01-02T12:33:40+07:00
+instabox: error operation_conflict: machine is stopped; only a suspended machine can be resumed; use start [request req_3ekk7uooti6uk4mzmbdaantinm]
+instabox 0.8.289+9e5156582 is outdated (latest 0.8.995): run instabox update
+exit:1
+    "name": "hermes-lab",
+    "desiredState": "stopped",
+    "state": "stopped",
+    "cooldownUntil": "2026-12-21T08:04:59.900369Z",
+=== instabox start hermes-lab ===
+2027-01-02T12:33:45+07:00
+Starting hermes-lab: queued
+  succeeded
+NAME        STATE    TEMPLATE       CREATED
+hermes-lab  Running  agent-browser  Nov 19 2026
+instabox 0.8.289+9e5156582 is outdated (latest 0.8.995): run instabox update
+exit:0
+2027-01-02T12:33:53+07:00
+    "name": "hermes-lab",
+    "desiredState": "running",
+    "state": "running",
+      "ready": true
+    "readyAt": "2027-01-02T05:33:51.494154Z",
+    "cooldownUntil": "2026-12-21T08:04:59.900369Z",

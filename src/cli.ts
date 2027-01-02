@@ -26,6 +26,7 @@ import {
   type RunningTunnel,
 } from './tunnel.js';
 import { chatCompletion } from './llm.js';
+import { createGatewayServer } from './gateway.js';
 import { VERSION } from './version.js';
 
 const DIRECT_IP_URL = 'https://checkip.amazonaws.com';
@@ -38,6 +39,7 @@ Usage:
   mixagent run -- <command...> [--rotate per-task|off]
   mixagent check [--json]
   mixagent audit [--out <prefix>] [--llm-preset groq|openrouter|gemini] [--json]
+  mixagent serve --upstream <https://host> [--listen-port <n>] [--upstream-key-env <ENV>]
 
 Tunnel options (all commands):
   --gateway <ed25519>     entry gateway identity key (default: proven aethergate gw-us-01)
@@ -48,6 +50,12 @@ Tunnel options (all commands):
   --socks-port <n>        local SOCKS5 port (default 1080)
   --reuse-tunnel          reuse a listener you started yourself (default: refuse unknown listeners)
   --timeout <ms>          per-request timeout (default 120000)
+
+Serve options:
+  --upstream <url>        upstream API origin to forward through the mixnet
+  --listen-port <n>       loopback port for the local gateway (default 8791)
+  --upstream-key-env <E>  env var holding the upstream API key (injected by
+                          the gateway; the agent only needs a dummy local key)
 
 Audit options:
   --out <prefix>          audit report prefix (default "audit" → audit.json + audit.md)
@@ -76,6 +84,9 @@ interface CliOptions {
   out?: string;
   llmPreset?: string;
   reuseTunnel: boolean;
+  upstream?: string;
+  listenPort: number;
+  upstreamKeyEnv?: string;
 }
 
 function parseBoundedInt(raw: string, flag: string, min: number, max: number): number {
@@ -96,6 +107,7 @@ export function parseArgs(argv: string[]): CliOptions {
     socksPort: 1080,
     timeoutMs: 120_000,
     reuseTunnel: false,
+    listenPort: 8791,
   };
   let i = 1;
   let afterDashDash = false;
@@ -134,6 +146,9 @@ export function parseArgs(argv: string[]): CliOptions {
     else if (a === '--prompt') o.prompt = flag('--prompt');
     else if (a === '--model') o.model = flag('--model');
     else if (a === '--reuse-tunnel') { o.reuseTunnel = true; i++; }
+    else if (a === '--upstream') o.upstream = flag('--upstream');
+    else if (a === '--listen-port') o.listenPort = parseBoundedInt(flag('--listen-port')!, '--listen-port', 1, 65535);
+    else if (a === '--upstream-key-env') o.upstreamKeyEnv = flag('--upstream-key-env');
     else if (a === '--version' || a === '-V') { o.command = 'version'; i++; }
     else if (a === '--help' || a === '-h') { o.command = 'help'; i++; }
     else if (a.startsWith('--')) throw new Error(`unknown flag ${a}`);
@@ -395,6 +410,40 @@ async function cmdCheck(o: CliOptions): Promise<number> {
   return different ? 0 : 1;
 }
 
+async function cmdServe(o: CliOptions): Promise<number> {
+  if (!o.upstream) throw new Error('mixagent serve needs --upstream <https://host>');
+  const upstreamApiKey = o.upstreamKeyEnv ? process.env[o.upstreamKeyEnv] : undefined;
+  if (o.upstreamKeyEnv && !upstreamApiKey) {
+    throw new Error(`no API key: set ${o.upstreamKeyEnv} in the environment`);
+  }
+  return await withTunnel(o, async (port) => {
+    const server = createGatewayServer({
+      upstream: o.upstream!,
+      socksHost: '127.0.0.1',
+      socksPort: port,
+      timeoutMs: o.timeoutMs,
+      upstreamApiKey,
+    });
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(o.listenPort, '127.0.0.1', resolve);
+    });
+    console.log(JSON.stringify({
+      ready: true,
+      listen: `http://127.0.0.1:${o.listenPort}`,
+      upstream: o.upstream,
+      via: 'nym-mixnet',
+      socksPort: port,
+    }));
+    await new Promise<void>((resolve) => {
+      const stop = () => server.close(() => resolve());
+      process.once('SIGINT', stop);
+      process.once('SIGTERM', stop);
+    });
+    return 0;
+  });
+}
+
 async function main(): Promise<number> {
   try {
     const o = parseArgs(process.argv.slice(2));
@@ -404,6 +453,7 @@ async function main(): Promise<number> {
       case 'run': return await cmdRun(o);
       case 'check': return await cmdCheck(o);
       case 'audit': return await cmdAudit(o);
+      case 'serve': return await cmdServe(o);
       case 'version':
         console.log(VERSION);
         return 0;

@@ -1,0 +1,8 @@
+HTTPS_PROXY=http://127.0.0.1:9 dead http-proxy test 2027-01-02T05:45:36+00:00
+⚠ A previous `hermes update` pulled new code but did not restart running gateways.
+  Gateways may still be serving pre-update modules (mixed sys.modules).
+  Run `hermes update` or `hermes gateway restart`.
+PONG
+
+session_id: local-a34f5cf091b7a8a10430847118d1fd97271db5a050f51ef35ef679bb6f69c9a1
+hermes_dead_http_proxy_exit:0 latency_s:5

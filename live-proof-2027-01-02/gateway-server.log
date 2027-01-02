@@ -1,0 +1,11 @@
+{"ready":true,"listen":"http://127.0.0.1:8791","upstream":"https://integrate.api.nvidia.com","via":"nym-mixnet","socksPort":1080}
+GET /exit-ip -> 200 1323ms
+GET /api/v1/models -> 404 1458ms
+GET /api/tags -> 404 1358ms
+GET /v1/props -> 404 1547ms
+GET /props -> 404 1283ms
+GET /version -> 404 1317ms
+GET /v1/models -> 200 1456ms
+GET /v1/models -> 200 1237ms
+POST /api/show -> 404 4860ms
+POST /v1/chat/completions -> 200 5735ms

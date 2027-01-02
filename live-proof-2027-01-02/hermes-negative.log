@@ -1,0 +1,10 @@
+[2027-01-02T12:54:00+07:00 WIB / 2027-01-02T05:54:00+00:00 UTC] === Hermes NEGATIVE proxy test: ALL_PROXY=socks5h://127.0.0.1:9 (dead port) ===
+If Hermes honours ALL_PROXY this MUST fail. If it replies PONG, it bypassed the proxy.
+⚠ A previous `hermes update` pulled new code but did not restart running gateways.
+  Gateways may still be serving pre-update modules (mixed sys.modules).
+  Run `hermes update` or `hermes gateway restart`.
+PONG
+
+session_id: local-2816fa9b1d8c16bc1430d488e0e61430f527d7df11ff31baf076d96f935e812f
+[2027-01-02T12:54:06+07:00 WIB / 2027-01-02T05:54:06+00:00 UTC] hermes_dead_proxy_exit:0 latency_s:6
+[2027-01-02T12:54:06+07:00 WIB / 2027-01-02T05:54:06+00:00 UTC] DONE

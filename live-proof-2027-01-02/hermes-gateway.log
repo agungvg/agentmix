@@ -1,0 +1,44 @@
+[2027-01-02T12:49:44+07:00 WIB / 2027-01-02T05:49:44+00:00 UTC] === Hermes via AgentMix gateway LIVE PROOF 2027-01-02 ===
+Hermes provider: custom base_url=http://127.0.0.1:8791/v1 (AgentMix gateway)
+Upstream: https://integrate.api.nvidia.com model: nvidia/nemotron-3-ultra-550b-a55b
+direct_ip: 173.201.47.186
+
+[2027-01-02T12:49:44+07:00 WIB / 2027-01-02T05:49:44+00:00 UTC] --- start mixagent serve ---
+gateway_pid:6013
+gateway_ready:1 after ~24s healthz:{"ok":true,"upstream":"https://integrate.api.nvidia.com","via":"nym-mixnet"}
+exit_ip_via_gateway: {"exitIp":"15.204.253.244","ttfbMs":1323}
+[2027-01-02T12:50:07+07:00 WIB / 2027-01-02T05:50:07+00:00 UTC] --- Hermes through gateway ---
+hermes: preparing dependencies for this data root (the checkout's updates belong to /data/home/.hermes)...
+Preparing the isolated Hermes runtime…
+  → Installing Python dependencies…
+  ✓ Installing Python dependencies
+  → Installing Python dependencies…
+  ✓ Installing Python dependencies
+⚠ A previous `hermes update` pulled new code but did not restart running gateways.
+  Gateways may still be serving pre-update modules (mixed sys.modules).
+  Run `hermes update` or `hermes gateway restart`.
+PONG
+
+session_id: local-305fd1ebe14af33c64362b65fc0368199ae8e0cffe0d54c68f4c0393727f64f8
+[2027-01-02T12:50:53+07:00 WIB / 2027-01-02T05:50:53+00:00 UTC] hermes_via_gateway_exit:0 latency_s:46
+--- gateway server log ---
+{"ready":true,"listen":"http://127.0.0.1:8791","upstream":"https://integrate.api.nvidia.com","via":"nym-mixnet","socksPort":1080}
+GET /exit-ip -> 200 1323ms
+GET /api/v1/models -> 404 1458ms
+GET /api/tags -> 404 1358ms
+GET /v1/props -> 404 1547ms
+GET /props -> 404 1283ms
+GET /version -> 404 1317ms
+GET /v1/models -> 200 1456ms
+GET /v1/models -> 200 1237ms
+POST /api/show -> 404 4860ms
+POST /v1/chat/completions -> 200 5735ms
+[2027-01-02T12:50:53+07:00 WIB / 2027-01-02T05:50:53+00:00 UTC] --- negative: kill gateway, Hermes must fail ---
+⚠ A previous `hermes update` pulled new code but did not restart running gateways.
+  Gateways may still be serving pre-update modules (mixed sys.modules).
+  Run `hermes update` or `hermes gateway restart`.
+
+session_id: local-d6c0680779e09f6910c1d2d401049784988ef19ac716467e6b792ac1ab49766f
+[2027-01-02T12:53:58+07:00 WIB / 2027-01-02T05:53:58+00:00 UTC] hermes_gateway_dead_exit:124 latency_s:182 (non-zero expected)
+no nym-socks5-client running (clean)
+[2027-01-02T12:54:00+07:00 WIB / 2027-01-02T05:54:00+00:00 UTC] DONE

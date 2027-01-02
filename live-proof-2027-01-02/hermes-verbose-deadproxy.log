@@ -1,0 +1,20 @@
+ALL_PROXY=socks5://127.0.0.1:9 verbose dead-proxy test 2027-01-02T05:44:31+00:00
+⚠ A previous `hermes update` pulled new code but did not restart running gateways.
+  Gateways may still be serving pre-update modules (mixed sys.modules).
+  Run `hermes update` or `hermes gateway restart`.
+Query: Reply with exactly the word PONG and nothing else.
+💬 Starting conversation: 'Reply with exactly the word PONG and nothing else.'
+
+────────────────────────────────────────
+☤ Hermes
+PONG
+────────────────────────────────────────
+🎉 Conversation completed after 1 OpenAI-compatible API call(s)
+
+Resume this session with:
+  hermes --resume local-1e81cbcae0cb3c00f28b86947ff21886598068074ec70fb7f9ccc9165077904e
+
+Session:        local-1e81cbcae0cb3c00f28b86947ff21886598068074ec70fb7f9ccc9165077904e
+Duration:       2s
+Messages:       2 (1 user, 0 tool calls)
+exit:0

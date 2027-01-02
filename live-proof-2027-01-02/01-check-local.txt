@@ -1,0 +1,13 @@
+=== mixagent check --json ===
+2027-01-02T12:33:15+07:00
+mixagent: nym-socks5-client init failed (exit 1):
+[2m2027-01-02T05:33:16.793466Z[0m [32m INFO[0m [2mcommon/http-api-client/src/lib.rs[0m[2m:[0m[2m231[0m[2m:[0m Initializing shared HTTP client
+[2m2027-01-02T05:33:16.795362Z[0m [32m INFO[0m [2mcommon/http-api-client/src/dns/mod.rs[0m[2m:[0m[2m518[0m[2m:[0m building new configured resolver
+[2m2027-01-02T05:33:17.997051Z[0m [32m INFO[0m [2mcommon/client-core/src/init/helpers.rs[0m[2m:[0m[2m172[0m[2m:[0m nym api reports 627 gateways
+[2m2027-01-02T05:33:17.997860Z[0m [32m INFO[0m [2mcommon/client-core/src/init/helpers.rs[0m[2m:[0m[2m185[0m[2m:[0m Found 619 valid gateways after filtering
+[2m2027-01-02T05:33:18.011996Z[0m [33m WARN[0m [2mcommon/http-api-client/src/dns/mod.rs[0m[2m:[0m[2m292[0m[2m:[0m primary DNS failed w/ error: no connections available
+[2m2027-01-02T05:33:18.012065Z[0m [33m WARN[0m [2mcommon/client-libs/gateway-client/src/client/websockets.rs[0m[2m:[0m[2m150[0m[2m:[0m Main endpoint failed ws://gw-us-01.nym.aethergate.org:9000/ : resolution failed: hickory-dns resolver error: no connections available, trying fallback : ws://152.53.80.130:9000/
+[2m2027-01-02T05:33:18.015391Z[0m [33m WARN[0m [2mcommon/client-core/src/init/helpers.rs[0m[2m:[0m[2m401[0m[2m:[0m Failed to establish connection with gateway!
+[2m2027-01-02T05:33:18.015605Z[0m [31mERROR[0m [2mclients/socks5/src/main.rs[0m[2m:[0m[2m26[0m[2m:[0m gateway client error (ZWqqqYrw2qnWfahUucW3kr6FTZxSTtYyFpsKrHiQGKJ): connection failed: ws://152.53.80.130:9000/: WebSocket protocol error: httparse error: invalid HTTP version
+exit:1
+2027-01-02T12:33:18+07:00

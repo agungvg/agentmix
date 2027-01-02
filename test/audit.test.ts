@@ -136,6 +136,19 @@ describe('sealed-namespace probe parsing + classification', () => {
     expect(c.status).toBe('pass');
   });
 
+  it('both failed + no interface up (lo down in fresh netns) => pass', () => {
+    // Regression 2027-01-02: fresh `unshare -Urn` namespace has lo DOWN
+    // with no address, so os.networkInterfaces() returns {} and the
+    // probe reports interfaces: [] — that is loopback-only isolation,
+    // not inconclusive, when DNS and TCP both failed.
+    const c = classifySealedProbe({
+      interfaces: [],
+      dns: 'failed:EAI_AGAIN',
+      tcp: 'failed:ENETUNREACH',
+    });
+    expect(c.status).toBe('pass');
+  });
+
   it('non-loopback interface => inconclusive, never pass', () => {
     const c = classifySealedProbe({
       interfaces: ['lo', 'eth0'],

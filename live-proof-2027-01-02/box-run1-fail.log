@@ -1,0 +1,59 @@
+[2027-01-02T12:34:48+07:00 WIB / 2027-01-02T05:34:48+00:00 UTC] === AgentMix LIVE PROOF 2027-01-02 (InstaBox hermes-lab) ===
+instabox-hermes-lab
+v22.23.3
+-rwxrwxr-x 1 user user 29M Nov 30 00:48 /data/home/nym-m0/nym-socks5-client
+57250dddfa007fe80d9de410dba8f42a  dist/cli.js
+65dd38502edc2593d8a6d96d6248dcde  dist/tunnel.js
+916a97e1321493cfac9dbf8f2b83e2f3  dist/audit.js
+
+[2027-01-02T12:34:48+07:00 WIB / 2027-01-02T05:34:48+00:00 UTC] --- 1. direct IP (curl, no proxy) x3 ---
+direct 1: 173.201.47.186
+curl_exit:0
+direct 2: 173.201.47.186
+curl_exit:0
+direct 3: 173.201.47.186
+curl_exit:0
+
+[2027-01-02T12:34:48+07:00 WIB / 2027-01-02T05:34:48+00:00 UTC] --- 2. mixagent check --json ---
+{
+  "directIp": [
+    "173.201.47.186",
+    "173.201.47.186",
+    "173.201.47.186"
+  ],
+  "exitIp": "15.204.253.244",
+  "exitIpDiffersFromDirect": true,
+  "gateway": "gw-us-01.nym.aethergate.org",
+  "provider": "nym-exit.us-node2.oceanus.li",
+  "ttfbMs": 1442,
+  "totalMs": 1442,
+  "status": 200
+}
+[2027-01-02T12:35:13+07:00 WIB / 2027-01-02T05:35:13+00:00 UTC] check_exit:0
+
+[2027-01-02T12:35:13+07:00 WIB / 2027-01-02T05:35:13+00:00 UTC] --- 3. mixagent fetch https://checkip.amazonaws.com ---
+HTTP 200  TTFB 1985 ms  total 1985 ms
+15.204.253.244
+
+[2027-01-02T12:35:39+07:00 WIB / 2027-01-02T05:35:39+00:00 UTC] fetch_exit:0
+
+[2027-01-02T12:35:39+07:00 WIB / 2027-01-02T05:35:39+00:00 UTC] --- 4. mixagent fetch --json ---
+{"url":"https://checkip.amazonaws.com","status":200,"body":"15.204.253.244\n","ttfbMs":1445,"totalMs":1445}
+[2027-01-02T12:36:04+07:00 WIB / 2027-01-02T05:36:04+00:00 UTC] fetch_json_exit:0
+
+[2027-01-02T12:36:04+07:00 WIB / 2027-01-02T05:36:04+00:00 UTC] --- 5. mixagent audit (no LLM preset, no API key) ---
+leaked: 0  (gating inconclusive: 1)  verdict: FAIL
+report: live-proof-2027-01-02/audit.json + live-proof-2027-01-02/audit.md
+  no-fallback: pass
+  sealed-namespace: inconclusive
+  webrtc-stun: na
+  ip-leak: pass
+  dns-leak: pass
+  llm-via-tunnel: skipped
+[2027-01-02T12:36:30+07:00 WIB / 2027-01-02T05:36:30+00:00 UTC] audit_exit:1
+
+[2027-01-02T12:36:30+07:00 WIB / 2027-01-02T05:36:30+00:00 UTC] --- 6. leftover nym-socks5-client check ---
+no nym-socks5-client running (clean)
+
+[2027-01-02T12:36:30+07:00 WIB / 2027-01-02T05:36:30+00:00 UTC] === SUMMARY check=0 fetch=0 fetch_json=0 audit=1 ===
+[2027-01-02T12:36:30+07:00 WIB / 2027-01-02T05:36:30+00:00 UTC] DONE

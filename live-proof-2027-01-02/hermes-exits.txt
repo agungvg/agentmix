@@ -1,0 +1,1 @@
+hermes_direct=0 hermes_via_agentmix=0

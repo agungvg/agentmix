@@ -1,0 +1,13 @@
+=== LIVE PROOF START ===
+2027-01-02T12:33:10+07:00
+2027-01-02T05:33:10+00:00
+v24.22.1
+binary: -rwxrwx--- 1 root nogroup 29M Nov 30 00:01 ../m0/nym-socks5-client
+
+--- direct IP via VM proxy env (curl default) ---
+104.29.200.164
+curl_exit:0
+
+--- direct IP no proxy (env -u) ---
+curl: (35) OpenSSL/3.0.13: error:0A00010B:SSL routines::wrong version number
+curl_exit:35
