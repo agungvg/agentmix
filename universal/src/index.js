@@ -1,12 +1,12 @@
 import { socksFetch } from './socks.js';
 import { LLM_PRESETS, AGENT_PRESETS, proxyEnv } from './presets.js';
 export { socksFetch } from './socks.js';
-export { createBridge, listenBridge } from './bridge.js';
+export { createBridge, listenBridge, generateBridgeToken, assertStrongToken, assertBridgeTarget } from './bridge.js';
 export { LLM_PRESETS, AGENT_PRESETS, proxyEnv } from './presets.js';
 
 export class AgentMix {
-  constructor({ socksHost='127.0.0.1', socksPort=1080, bridgePort=18080 }={}) {
-    this.socksHost=socksHost; this.socksPort=socksPort; this.bridgePort=bridgePort;
+  constructor({ socksHost='127.0.0.1', socksPort=1080, bridgePort=18080, bridgeToken }={}) {
+    this.socksHost=socksHost; this.socksPort=socksPort; this.bridgePort=bridgePort; this.bridgeToken=bridgeToken;
   }
   fetch(url, opts={}) { return socksFetch(url, { socksHost:this.socksHost, socksPort:this.socksPort, ...opts }); }
   async checkIp(url='https://checkip.amazonaws.com') {

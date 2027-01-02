@@ -115,7 +115,7 @@ describe('finding 5: gateway path safety + loopback-only listen', () => {
     const server = createGatewayServer({
       upstream: 'https://integrate.api.nvidia.com',
       socksHost: '127.0.0.1',
-      socksPort: 1080, localToken: 'test-local-token',
+      socksPort: 1080, localToken: 'test-local-token-0123456789abcdef',
       fetchFn: async () => { called = true; throw new Error('must not be called'); },
       log: () => {},
     });

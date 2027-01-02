@@ -11,14 +11,18 @@ export const AGENT_PRESETS = {
   script: { kind:'script', route:'sdk-or-run', notes:'curl/Python/Node scripts: SDK fetch or ALL_PROXY wrapper; tools ignoring proxy are NOT routed.' },
   hosted: { kind:'hosted-web', route:'none', notes:'ChatGPT/Claude/Gemini web: requests originate on their servers; AgentMix cannot route them.' },
 };
-export function proxyEnv({ socksHost='127.0.0.1', socksPort=1080, bridgePort=18080 }={}) {
+export function proxyEnv({ socksHost='127.0.0.1', socksPort=1080, bridgePort=18080, bridgeToken }={}) {
+  // Bridge requires proxy auth (Sun re-audit: no open local proxy). Without a
+  // token the HTTPS_PROXY leg will get 407 — pass bridgeToken from the bridge.
+  const auth = bridgeToken ? `agentmix:${encodeURIComponent(bridgeToken)}@` : '';
+  const bridge = `http://${auth}127.0.0.1:${bridgePort}`;
   return {
     ALL_PROXY: `socks5h://${socksHost}:${socksPort}`,
     all_proxy: `socks5h://${socksHost}:${socksPort}`,
-    HTTPS_PROXY: `http://${socksHost}:${bridgePort}`,
-    HTTP_PROXY: `http://${socksHost}:${bridgePort}`,
-    https_proxy: `http://${socksHost}:${bridgePort}`,
-    http_proxy: `http://${socksHost}:${bridgePort}`,
+    HTTPS_PROXY: bridge,
+    HTTP_PROXY: bridge,
+    https_proxy: bridge,
+    http_proxy: bridge,
     NO_PROXY: 'localhost,127.0.0.1',
   };
 }

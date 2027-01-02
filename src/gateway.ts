@@ -20,6 +20,15 @@ const STRIP_REQUEST_HEADERS = new Set([
   'content-length',
   'transfer-encoding',
   'accept-encoding',
+  // Local-token carriers + credential headers: never forwarded upstream.
+  // The local token (Bearer or x-api-key) must not leak to the provider,
+  // and a client-supplied x-api-key must not reach any other host.
+  'authorization',
+  'x-api-key',
+  'api-key',
+  'x-goog-api-key',
+  'cookie',
+  'proxy-authorization',
 ]);
 const STRIP_RESPONSE_HEADERS = new Set([
   'connection',
@@ -51,6 +60,23 @@ export interface GatewayOptions {
   /** Injectable for tests; defaults to the real SOCKS5 fetch. */
   fetchFn?: GatewayFetch;
   log?: (line: string) => void;
+  /** Rate limits per source address (Sun re-audit: weak token + no rate
+   *  limit lets a local process brute-force/spend quota). Defaults:
+   *  120 req/min, 10 auth failures/min, then 429. */
+  rateLimitMax?: number;
+  rateLimitAuthMax?: number;
+  rateLimitWindowMs?: number;
+}
+
+export const MIN_GATEWAY_TOKEN_LENGTH = 32;
+
+export function assertStrongGatewayToken(token: string): void {
+  if (!token || token.length < MIN_GATEWAY_TOKEN_LENGTH) {
+    throw new Error(`gateway requires a strong localToken (>=${MIN_GATEWAY_TOKEN_LENGTH} chars) — refusing a weak/unauthenticated local gateway`);
+  }
+  if (new Set(token).size < 8) {
+    throw new Error('gateway localToken is too low-entropy (repeated chars) — generate a random one');
+  }
 }
 
 function readBody(req: IncomingMessage): Promise<Buffer> {
@@ -115,9 +141,7 @@ function tokenOk(req: IncomingMessage, want: string): boolean {
 }
 
 export function createGatewayServer(opts: GatewayOptions): Server {
-  if (!opts.localToken || opts.localToken.length < 8) {
-    throw new Error('gateway requires a localToken (>=8 chars) — refusing an unauthenticated local gateway');
-  }
+  assertStrongGatewayToken(opts.localToken);
   const upstream = new URL(opts.upstream);
   if (upstream.protocol !== 'https:' && upstream.hostname !== '127.0.0.1' && upstream.hostname !== 'localhost') {
     throw new Error(`gateway upstream must be https (got ${opts.upstream})`);
@@ -127,6 +151,17 @@ export function createGatewayServer(opts: GatewayOptions): Server {
   }
   const fetchFn = opts.fetchFn ?? socksFetch;
   const log = opts.log ?? ((line: string) => process.stderr.write(line + '\n'));
+  const rlWindow = opts.rateLimitWindowMs ?? 60_000;
+  const rlMax = opts.rateLimitMax ?? 120;
+  const rlAuthMax = opts.rateLimitAuthMax ?? 10;
+  const buckets = new Map<string, { start: number; req: number; auth: number }>();
+  const bucket = (key: string) => {
+    const now = Date.now();
+    let b = buckets.get(key);
+    if (!b || now - b.start >= rlWindow) { b = { start: now, req: 0, auth: 0 }; buckets.set(key, b); }
+    if (buckets.size > 1024) for (const [k, v] of buckets) if (now - v.start >= rlWindow) buckets.delete(k);
+    return b;
+  };
 
   return createServer(async (req, res) => {
     const started = Date.now();
@@ -147,7 +182,22 @@ export function createGatewayServer(opts: GatewayOptions): Server {
         sendJson(res, 200, { ok: true, via: 'nym-mixnet' });
         return;
       }
+      const rl = bucket(req.socket.remoteAddress ?? 'unknown');
+      rl.req += 1;
+      if (rl.req > rlMax) {
+        res.setHeader('retry-after', '60');
+        sendJson(res, 429, { error: { message: 'agentmix gateway: rate-limited', type: 'gateway_error' } });
+        log(`${req.method} ${path} -> 429 rate-limit`);
+        return;
+      }
       if (!tokenOk(req, opts.localToken)) {
+        rl.auth += 1;
+        if (rl.auth > rlAuthMax) {
+          res.setHeader('retry-after', '60');
+          sendJson(res, 429, { error: { message: 'agentmix gateway: rate-limited (auth failures)', type: 'gateway_error' } });
+          log(`${req.method} ${path} -> 429 auth-rate-limit`);
+          return;
+        }
         sendJson(res, 401, { error: { message: 'agentmix gateway: local token required', type: 'gateway_error' } });
         log(`${req.method} ${path} -> 401 no-local-token`);
         return;

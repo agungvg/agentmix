@@ -28,10 +28,13 @@ hold provider keys, wallets, or user traffic.
   `--direct-probe`. Without it, check shows only the exit IP and the
   audit's ip-leak probe is honestly inconclusive.
 - **Gateway is loopback-only, authenticated, and target-locked.**
-  `mixagent serve` listens on 127.0.0.1 only, requires a local token
-  (401 without it), checks Host, rejects traversal/absolute-form/`@evil`
-  paths, and asserts the forwarded target origin equals the configured
-  upstream origin before injecting the upstream key.
+  `mixagent serve` listens on 127.0.0.1 only, requires a strong local
+  token (>=32 chars, 401 without it, auth failures rate-limited 429),
+  checks Host, rejects traversal/absolute-form/`@evil` paths, strips
+  client credential headers (`x-api-key`/`authorization`/cookie — the
+  local token never forwards upstream), and asserts the forwarded target
+  origin equals the configured upstream origin before injecting the
+  upstream key.
 
 ## Honest limits
 

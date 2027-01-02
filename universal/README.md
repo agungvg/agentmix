@@ -13,8 +13,8 @@ only target. This package is the universal layer so any local agent can use it:
 | MCP server | Hermes, OpenClaw, any MCP client | `node src/mcp.js` — tools `agentmix_fetch`, `agentmix_check_ip`, `agentmix_llm`, `agentmix_env`, `agentmix_presets` |
 | Node SDK | Node agents/scripts/LangChain.js | `import AgentMix from 'agentmix-universal'` |
 | Python SDK | Python agents/LangChain/bots | `from agentmix_universal import AgentMix` |
-| HTTP proxy bridge | Agents that only speak HTTP proxy | `node src/bridge-cli.js` → `http://127.0.0.1:18080` → SOCKS5 Nym |
-| Proxy env | curl, CLIs, bots | `ALL_PROXY=socks5h://127.0.0.1:1080`, `HTTPS_PROXY=http://127.0.0.1:18080` |
+| HTTP proxy bridge | Agents that only speak HTTP proxy | `node src/bridge-cli.js` → `http://127.0.0.1:18080` → SOCKS5 Nym (auth required: strong local token, loopback-only, target-locked, rate-limited — not an open proxy) |
+| Proxy env | curl, CLIs, bots | `ALL_PROXY=socks5h://127.0.0.1:1080`, `HTTPS_PROXY=http://agentmix:<token>@127.0.0.1:18080` |
 
 ## Tutorial (plain English)
 
@@ -67,7 +67,8 @@ Bridge for HTTP-proxy-only agents:
 
 ```sh
 node src/bridge-cli.js
-HTTPS_PROXY=http://127.0.0.1:18080 curl -s https://checkip.amazonaws.com
+# bridge-cli prints the HTTPS_PROXY line with its generated token; or set AGENTMIX_BRIDGE_TOKEN (>=32 chars)
+HTTPS_PROXY=http://agentmix:$AGENTMIX_BRIDGE_TOKEN@127.0.0.1:18080 curl -s https://checkip.amazonaws.com
 ```
 
 ## Test matrix
