@@ -18,7 +18,7 @@
   --ease:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:auto}
 body{margin:0;background:var(--night);color:var(--paper);font-family:var(--sans);line-height:1.55;overflow-x:hidden}
 a{color:var(--brass);text-decoration:none}
 a:hover{text-decoration:underline}
@@ -393,8 +393,8 @@ canvas#latChart{width:100%;height:auto;display:block;background:#0b0d17;border:1
 /* ===== sheet pages: menu = separate sheet, sub-menu = sub-sheet (2027-01-02) ===== */
 html{scroll-behavior:auto}
 .page{display:none}
-.page.on{display:block;animation:pageIn .38s var(--ease)}
-@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.page.on{display:block;animation:pageIn .16s var(--ease)}
+@keyframes pageIn{from{opacity:0}to{opacity:1}}
 .story{display:none}.story.on{display:block}
 .page .chapter{opacity:1;transform:none;border-top:0;padding-top:10px}
 .nav a{padding:8px 2px;border-bottom:2px solid transparent}
@@ -428,6 +428,29 @@ html{scroll-behavior:auto}
 @media(max-width:960px){.sheet-dir{grid-template-columns:1fr 1fr}.nav{gap:15px;font-size:13px}}
 @media(max-width:640px){.sheet-dir{grid-template-columns:1fr}.logo-mark{width:36px;height:36px}.brand-word small{display:none}.subnav a{min-height:44px}.pager a{flex:1;justify-content:center}.finale-logo .logo-mark{width:56px;height:56px}.finale-logo{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.page.on,.subsheet.on{animation:none}}
+
+/* ===== non-standard sheet model (2027-01-02b): numbered dispatch tabs,
+   mobile = bottom sheet dock. Menu swaps the sheet, never scrolls to it. ===== */
+.nav{gap:6px;align-items:flex-end}
+.nav a{position:relative;padding:10px 11px 9px;border:1px dashed var(--slate-dim);border-bottom:0;border-radius:10px 10px 0 0;font:800 12.5px var(--sans);letter-spacing:.02em;background:rgba(23,26,43,.55)}
+.nav a::before{display:block;font:800 9px var(--mono);letter-spacing:.18em;color:var(--brass);margin-bottom:2px}
+.nav a:nth-child(1)::before{content:"SHEET 01"}.nav a:nth-child(2)::before{content:"SHEET 02"}
+.nav a:nth-child(3)::before{content:"SHEET 03"}.nav a:nth-child(4)::before{content:"SHEET 04"}
+.nav a:nth-child(5)::before{content:"SHEET 05"}.nav a:nth-child(6)::before{content:"SHEET 06"}
+.nav a:nth-child(7)::before{content:"SHEET 07"}.nav a:nth-child(8)::before{content:"SHEET 08"}
+.nav a:hover{border-color:var(--brass);color:var(--paper)}
+.nav a.on{background:var(--paper);border:1px solid var(--paper);border-bottom:0;color:var(--ink);transform:translateY(1px)}
+.nav a.on::before{color:#a8742a}
+.topbar{border-bottom:2px solid var(--paper)}
+main{min-height:72vh}
+.page.on{outline:none}
+@media(max-width:640px){
+  body{padding-bottom:118px}
+  .mnav{position:fixed;left:10px;right:10px;bottom:10px;top:auto;z-index:60;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;overflow:visible;background:rgba(14,16,29,.96);border:1px solid var(--brass);border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+  .mnav a{justify-content:center;min-height:44px;padding:6px 2px;border-radius:12px;font-size:11.5px}
+  .mnav a.on{background:var(--signal);border-color:var(--signal);color:var(--night)}
+  footer{padding-bottom:8px}
+}
 </style>
 </head>
 <body>
@@ -844,7 +867,7 @@ mixagent llm --preset groq --rotate per-task \
 <footer>
   <div class="wrap foot">
     <span>AgentMix · MIT · Built for Build with Nym</span>
-    <span>Recorded evidence 2026-11-30 · review status updated 2026-12-26 · static page, GitHub Pages ready</span>
+    <span>Recorded evidence 2026-11-30 · review status updated 2026-12-26 · sheet build 2027-01-02b · menu = separate sheets, no scroll-nav</span>
   </div>
 </footer>
 
@@ -1341,13 +1364,25 @@ if(matchMedia('(max-width:640px)').matches){
     const layer={route:0,prove:1,limits:2}[page];
     if(layer!==undefined) document.querySelectorAll('.tlayer').forEach((l,i)=>l.classList.toggle('on',i===layer));
     document.title=(page==='home'?'AgentMix — Route. Hide. Prove.':LABEL[page]+' · AgentMix');
-    if(!first){ window.scrollTo({top:0,behavior:'instant'});
+    if(!first){ window.scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0;
       const head=document.querySelector(`[data-page="${page}"] h1,[data-page="${page}"] h2`);
       if(head){head.setAttribute('tabindex','-1');head.focus({preventScroll:true});}
     }
     first=false;
   }
+  /* menu click = swap sheet in place. Never let the browser anchor-scroll:
+     intercept every internal sheet link, push the hash ourselves, show(). */
+  if('scrollRestoration' in history) history.scrollRestoration='manual';
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[href^="#/"]');
+    if(!a) return;
+    e.preventDefault();
+    const target=a.getAttribute('href');
+    if(location.hash!==target) history.pushState(null,'',target);
+    show();
+  });
   addEventListener('hashchange',show);
+  addEventListener('popstate',show);
   show();
 })();
 </script>
